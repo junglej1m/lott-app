@@ -216,6 +216,38 @@
   }
   .pill.ok { background: var(--green-bg); color: #34d399; border-color: rgba(16,185,129,0.4); }
 
+  .line-check {
+    width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: transparent; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 900;
+    cursor: pointer; flex-shrink: 0; transition: 0.12s;
+  }
+  .line-check:hover { border-color: var(--green); }
+  .line-row.checked { opacity: 0.55; }
+  .line-row.checked .line-check { background: var(--green); border-color: var(--green); color: #042f2e; }
+  .play-links {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--border); align-items: center;
+  }
+  .play-links span { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .btn-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--bg); color: var(--blue); border: 1px solid var(--border);
+    padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+    text-decoration: none; transition: 0.15s;
+  }
+  .btn-link:hover { border-color: var(--blue); color: #fff; }
+  .bookmarklet-drag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #451a03;
+    padding: 11px 18px; border-radius: 10px; font-weight: 900; font-size: 0.92rem;
+    text-decoration: none; cursor: grab; border: 2px dashed rgba(255,255,255,0.45);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
+  }
+  .bookmarklet-drag:active { cursor: grabbing; }
+  .steps-list { margin: 12px 0 14px 18px; font-size: 0.83rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 6px; }
+  .steps-list strong { color: #fff; }
+
   /* 10-column playslip */
   .slip-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 8px; }
   .slip-cell {
@@ -286,6 +318,7 @@
       <p>For you &amp; a few mates • Only buy when the maths stops ripping you off</p>
     </div>
     <div class="header-actions">
+      <button id="open-autofill" class="btn-ghost" type="button">&#9889; Autofill Setup</button>
       <button id="open-explainer" class="btn-ghost" type="button">&#10067; How It Works</button>
       <a class="btn-ghost" href="GAME_PLAN_2_LOTTERY_CHEAT_SHEET.pdf" target="_blank" rel="noopener">&#128196; 1-Page Cheat Sheet</a>
     </div>
@@ -403,6 +436,12 @@
         </div>
 
         <div id="oz-lines" class="lines-list"></div>
+        <div class="play-links">
+          <span>Play logged in:</span>
+          <a class="btn-link" href="https://play.lotterywest.wa.gov.au/games/oz-lotto" target="_blank" rel="noopener">Lotterywest (WA) &#8599;</a>
+          <a class="btn-link" href="https://www.thelott.com/oz-lotto/play" target="_blank" rel="noopener">The Lott &#8599;</a>
+          <button class="btn-link" type="button" data-open-autofill style="cursor:pointer;color:#fbbf24;">&#9889; Desktop Autofill</button>
+        </div>
       </div>
 
       <div class="card">
@@ -469,6 +508,12 @@
         </div>
 
         <div id="med-lines" class="lines-list"></div>
+        <div class="play-links">
+          <span>Play logged in:</span>
+          <a class="btn-link" href="https://play.lotterywest.wa.gov.au/games/millionaire-medley" target="_blank" rel="noopener">Lotterywest (WA) &#8599;</a>
+          <a class="btn-link" href="https://www.thelott.com/weekday-windfall/play" target="_blank" rel="noopener">The Lott &#8599;</a>
+          <button class="btn-link" type="button" data-open-autofill style="cursor:pointer;color:#fbbf24;">&#9889; Desktop Autofill</button>
+        </div>
       </div>
 
       <div class="card">
@@ -572,6 +617,39 @@
     <span>Still a lottery — Div 1 odds are 1 in 9.5M to 62.9M. Only toss in beer money you're happy to burn.</span>
     <span>Fresh crypto-random lines in your browser • Zero tracking</span>
   </footer>
+</div>
+
+<!-- ==================== AUTOFILL MODAL ==================== -->
+<div id="autofill-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="af-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="af-title">&#9889; Desktop Playslip Autofill (Lotterywest &amp; The Lott)</h2>
+      <button id="close-autofill" class="modal-close" type="button" aria-label="Close">&times;</button>
+    </div>
+    <p style="font-size:0.83rem; color:#cbd5e1; margin-bottom:12px;">
+      Browsers block one site from clicking inside another logged-in tab, so drag this <strong>one-click bookmarklet</strong> to your desktop bookmarks bar. It fills only the number grid while you're already logged in — <strong>never touches login or checkout</strong> (you always review &amp; buy yourself).
+    </p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px;">
+      <a id="bookmarklet-link" class="bookmarklet-drag" href="#">&#9889; Degenerate Autofill</a>
+      <button id="copy-bookmarklet" class="btn-secondary" type="button">Copy Bookmarklet Code</button>
+      <span style="font-size:0.76rem; color:var(--muted);">Drag the amber button onto your Chrome / Edge / Firefox / Safari bookmarks bar (Ctrl+Shift+B to show bar).</span>
+    </div>
+
+    <ol class="steps-list">
+      <li>Click <strong>Copy for Group Chat</strong> on your Oz Lotto or Millionaire Medley lines here.</li>
+      <li>Open your already-logged-in playslip on <strong>Lotterywest</strong> (<code>play.lotterywest.wa.gov.au</code>) or <strong>The Lott</strong> (<code>thelott.com</code>) and switch to <strong>Marked / Pick Your Own Numbers</strong> (standard games, not QuickPick).</li>
+      <li>Click <strong>&#9889; Degenerate Autofill</strong> on your bookmarks bar. It reads your copied lines and clicks the matching numbers across every visible game grid (or fills game-by-game if only one grid is shown at a time — just switch to the next game and click again!).</li>
+    </ol>
+
+    <p style="font-size:0.76rem; color:var(--muted); margin-bottom:14px;">
+      <strong>Phone tip:</strong> Mobile browsers don't support bookmarks-bar drag — use the <strong>&#10003; check-off circles</strong> next to each generated line while tapping them in, or save your favourite set once inside the Lotterywest / The Lott app.
+    </p>
+
+    <div style="display:flex; justify-content:flex-end;">
+      <button id="done-autofill" class="btn-primary" type="button">Done</button>
+    </div>
+  </div>
 </div>
 
 <!-- ==================== EXPLAINER MODAL ==================== -->
@@ -803,8 +881,16 @@
       const ballsHtml = ln.map(b => `<span class="${game === "oz" && b >= 46 ? "ball anchor" : "ball"}">${b}</span>`).join("");
       const adjTxt = info.adj.map(p => p.join("-")).join(", ");
       row.innerHTML = `
-        <div class="line-left"><span class="g-idx">G${idx + 1}</span><div class="balls">${ballsHtml}</div></div>
+        <div class="line-left">
+          <button class="line-check" type="button" title="Mark line as entered">&#10003;</button>
+          <span class="g-idx">G${idx + 1}</span>
+          <div class="balls">${ballsHtml}</div>
+        </div>
         <div class="line-meta"><span class="pill">pair ${adjTxt}</span><span class="pill ok">CLEAN</span></div>`;
+      row.querySelector(".line-check").addEventListener("click", (e) => {
+        e.stopPropagation();
+        row.classList.toggle("checked");
+      });
       row.addEventListener("click", () => {
         container.querySelectorAll(".line-row").forEach(r => r.classList.remove("selected"));
         row.classList.add("selected");
@@ -968,13 +1054,184 @@
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tabKey));
   }
 
-  // Explainer modal
+  // Explainer & Autofill modals
   const modal = document.getElementById("explainer-modal");
+  const afModal = document.getElementById("autofill-modal");
   document.getElementById("open-explainer").addEventListener("click", () => modal.classList.add("open"));
   document.getElementById("close-explainer").addEventListener("click", () => modal.classList.remove("open"));
   document.getElementById("done-explainer").addEventListener("click", () => modal.classList.remove("open"));
   modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("open"); });
+
+  function openAutofill() { afModal.classList.add("open"); }
+  document.getElementById("open-autofill").addEventListener("click", openAutofill);
+  document.querySelectorAll("[data-open-autofill]").forEach(b => b.addEventListener("click", openAutofill));
+  document.getElementById("close-autofill").addEventListener("click", () => afModal.classList.remove("open"));
+  document.getElementById("done-autofill").addEventListener("click", () => afModal.classList.remove("open"));
+  afModal.addEventListener("click", e => { if (e.target === afModal) afModal.classList.remove("open"); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { modal.classList.remove("open"); afModal.classList.remove("open"); }
+  });
+
+  // Universal Desktop Autofill Bookmarklet (Lotterywest + The Lott — fills number grids only, never checkout)
+  function buildBookmarkletCode() {
+    const fn = async function () {
+      const host = location.hostname.toLowerCase();
+      if (!host.includes("lotterywest") && !host.includes("thelott") && host !== "127.0.0.1" && host !== "localhost") {
+        alert("Degenerate Autofill: Open your logged-in playslip on play.lotterywest.wa.gov.au or thelott.com first.");
+        return;
+      }
+      function toast(msg, ok) {
+        let el = document.getElementById("__dlg_toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "__dlg_toast";
+          el.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:2147483647;padding:12px 16px;border-radius:10px;font:700 13px/1.4 system-ui,sans-serif;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:340px;";
+          document.body.appendChild(el);
+        }
+        el.style.background = ok ? "#065f46" : "#9f1239";
+        el.style.border = "1px solid " + (ok ? "#34d399" : "#fb7185");
+        el.textContent = msg;
+        clearTimeout(el.__t);
+        el.__t = setTimeout(() => el.remove(), 6500);
+      }
+      function parseLines(raw) {
+        if (!raw) return [];
+        const out = [];
+        for (const row of raw.split(/\r?\n/)) {
+          const cleaned = row.replace(/^\s*G\d+\s*[:|\-)]?\s*/i, "");
+          const nums = (cleaned.match(/\b([1-9]|[1-3]\d|4[0-7])\b/g) || []).map(Number);
+          const uniq = [...new Set(nums)];
+          if (uniq.length === 6 || uniq.length === 7) out.push(uniq);
+        }
+        return out;
+      }
+      let raw = "";
+      try { raw = await navigator.clipboard.readText(); } catch (e) {}
+      let lines = parseLines(raw);
+      if (!lines.length) {
+        raw = prompt("Paste lines from Degenerate Lottery Generator (one game per line):", "");
+        lines = parseLines(raw);
+      }
+      if (!lines.length) {
+        toast("Degenerate Autofill: No 6- or 7-number lines found. Click Copy on the generator first.", false);
+        return;
+      }
+
+      function isVisible(el) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 12 || r.height < 12) return false;
+        const st = getComputedStyle(el);
+        return st.visibility !== "hidden" && st.display !== "none" && parseFloat(st.opacity) > 0;
+      }
+      function findGrids() {
+        const els = [...document.querySelectorAll('button,[role="button"],label,a,div[tabindex],span[tabindex]')].filter(el => {
+          if (!isVisible(el)) return false;
+          const t = (el.textContent || "").trim();
+          return /^([1-9]|[1-3]\d|4[0-7])$/.test(t);
+        });
+        const ones = els.filter(el => (el.textContent || "").trim() === "1");
+        const grids = [];
+        const seenRoots = new Set();
+        for (const one of ones) {
+          let cur = one.parentElement;
+          for (let depth = 0; cur && depth < 8; depth++, cur = cur.parentElement) {
+            const inside = els.filter(e => cur.contains(e));
+            const map = new Map();
+            let dup = false;
+            for (const e of inside) {
+              const num = Number((e.textContent || "").trim());
+              if (map.has(num)) { dup = true; break; }
+              map.set(num, e);
+            }
+            if (!dup && map.size >= 44 && map.size <= 47) {
+              if (!seenRoots.has(cur)) { seenRoots.add(cur); grids.push({ root: cur, map }); }
+              break;
+            }
+            if (dup) break;
+          }
+        }
+        return grids;
+      }
+      function isSelected(el) {
+        if (el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-checked") === "true" || el.getAttribute("aria-selected") === "true") return true;
+        const cls = (el.className || "").toString().toLowerCase();
+        if (/\b(selected|active|checked|is-selected|chosen)\b/.test(cls)) return true;
+        const inp = el.tagName === "LABEL" && el.htmlFor ? document.getElementById(el.htmlFor) : el.querySelector("input[type=checkbox]");
+        return !!(inp && inp.checked);
+      }
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      async function fillGrid(grid, line) {
+        const want = new Set(line);
+        for (const [num, el] of grid.map.entries()) {
+          const sel = isSelected(el);
+          if ((sel && !want.has(num)) || (!sel && want.has(num))) {
+            el.click();
+            await sleep(55);
+          }
+        }
+      }
+      function findGameTabs() {
+        return [...document.querySelectorAll('button,[role="tab"],[role="button"],a')].filter(el => {
+          if (!isVisible(el)) return false;
+          const t = (el.textContent || "").trim();
+          return /^Game\s+\d+$/i.test(t);
+        });
+      }
+
+      const grids = findGrids();
+      if (!grids.length) {
+        toast("Degenerate Autofill: No Marked playslip grid found. Switch to 'Marked / Pick Your Own Numbers' first!", false);
+        return;
+      }
+      if (grids.length >= 2) {
+        const count = Math.min(grids.length, lines.length);
+        for (let i = 0; i < count; i++) {
+          await fillGrid(grids[i], lines[i]);
+          await sleep(100);
+        }
+        toast(`Degenerate Autofill: Filled ${count} of ${lines.length} game(s). Review your numbers & click Buy manually!`, true);
+        return;
+      }
+
+      const tabs = findGameTabs();
+      if (tabs.length >= 2 && lines.length >= 2) {
+        const count = Math.min(tabs.length, lines.length);
+        for (let i = 0; i < count; i++) {
+          tabs[i].click();
+          await sleep(180);
+          const curGrids = findGrids();
+          if (curGrids.length) await fillGrid(curGrids[0], lines[i]);
+          await sleep(120);
+        }
+        toast(`Degenerate Autofill: Filled ${count} game(s) via Game tabs. Review & click Buy manually!`, true);
+        return;
+      }
+
+      const sig = JSON.stringify(lines);
+      if (window.__dlgSig !== sig) { window.__dlgSig = sig; window.__dlgIdx = 0; }
+      const idx = window.__dlgIdx % lines.length;
+      await fillGrid(grids[0], lines[idx]);
+      window.__dlgIdx = idx + 1;
+      const more = idx + 1 < lines.length ? ` Switch to Game ${idx + 2} and click bookmarklet again.` : " All lines filled — review & buy manually!";
+      toast(`Degenerate Autofill: Filled G${idx + 1} (${lines[idx].join("-")}).${more}`, true);
+    };
+    return "javascript:(" + fn.toString().replace(/\s+/g, " ") + ")();";
+  }
+
+  const bmCode = buildBookmarkletCode();
+  const bmLink = document.getElementById("bookmarklet-link");
+  bmLink.href = bmCode;
+  bmLink.addEventListener("click", e => {
+    e.preventDefault();
+    alert("Drag this button onto your bookmarks bar (don't click it here!). Or click 'Copy Bookmarklet Code' and paste it as a bookmark URL.");
+  });
+  document.getElementById("copy-bookmarklet").addEventListener("click", e => {
+    navigator.clipboard.writeText(bmCode).then(() => {
+      const orig = e.target.textContent;
+      e.target.textContent = "Copied Bookmarklet!";
+      setTimeout(() => { e.target.textContent = orig; }, 1400);
+    });
+  });
 
   // Radar drawer
   const radarToggleBtn = document.getElementById("radar-toggle");

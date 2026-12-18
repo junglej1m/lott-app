@@ -1,5 +1,10 @@
-# Game Plan #2 — Australian Lottery Smart Generator
+# Degenerate Lottery Generator
 
-Live web app: **https://junglej1m.github.io/lott-app/**
+Live app: **https://junglej1m.github.io/lott-app/**
 
-Client-side Level-3 number generator, 10-column playslip X-ray auditor, WA Bankers' rounding ticket-split calculator, and Play/Skip EV gates for Oz Lotto, Millionaire Medley, and Lucky Lotteries. Runs 100% locally in your browser using the Web Crypto API.
+Built for a few mates — tells you **HOLD** or **BUY** on Australian lotteries (auto-checked every 6 hours from official draw data) and rolls anti-crowded numbers so if you ever hit, you split it with fewer strangers.
+
+- **Clear HOLD / BUY call** + **Wait until X** forecast when nothing worth buying is on in the next 14 days
+- **How It Works** 60-second plain-English explainer built into the app
+- **1-Page Printable Cheat Sheet:** [GAME_PLAN_2_LOTTERY_CHEAT_SHEET.pdf](https://junglej1m.github.io/lott-app/GAME_PLAN_2_LOTTERY_CHEAT_SHEET.pdf)
+- **Automatic Push Alerts:** Opens a deduplicated GitHub Issue whenever a **BUY** draw pops up

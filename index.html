@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Plan #2 — Australian Lottery Smart Generator &amp; EV Gate</title>
+<title>Degenerate Lottery Generator</title>
 <style>
   :root {
-    --bg: #0b1220;
-    --surface: #111a2e;
-    --surface-2: #17233d;
-    --border: #243352;
+    --bg: #0b1120;
+    --surface: #121b30;
+    --surface-2: #192541;
+    --border: #263659;
     --text: #e2e8f0;
     --muted: #94a3b8;
-    --emerald: #10b981;
-    --emerald-bg: rgba(16, 185, 129, 0.14);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
     --amber: #f59e0b;
     --amber-bg: rgba(245, 158, 11, 0.15);
     --blue: #38bdf8;
@@ -24,63 +24,71 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-    background: radial-gradient(circle at top right, #162447 0%, var(--bg) 55%);
+    background: radial-gradient(circle at top right, #18284d 0%, var(--bg) 55%);
     color: var(--text);
     min-height: 100vh;
     line-height: 1.45;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
 
   /* Header */
   header {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
   }
-  .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+  .brand h1 { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.02em; color: #fff; }
   .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
   .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn-pdf {
+  .btn-ghost {
     display: inline-flex; align-items: center; gap: 6px;
     background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border);
-    padding: 8px 13px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
-    text-decoration: none; transition: 0.15s;
+    padding: 8px 13px; border-radius: 9px; font-size: 0.82rem; font-weight: 700;
+    text-decoration: none; cursor: pointer; transition: 0.15s;
   }
-  .btn-pdf:hover { border-color: var(--emerald); color: #fff; }
+  .btn-ghost:hover { border-color: var(--green); color: #fff; }
 
-  /* Live 14-day radar banner */
-  .radar-bar {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 12px 15px; margin-bottom: 16px;
+  /* Giant HOLD / BUY Hero */
+  .hero {
+    border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
+    border: 1.5px solid rgba(244, 63, 94, 0.45);
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.12), var(--surface));
   }
-  .radar-bar.hot { border-color: rgba(16, 185, 129, 0.65); background: linear-gradient(135deg, rgba(16,185,129,0.14), var(--surface)); }
-  .radar-top {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  .hero.buy {
+    border-color: rgba(16, 185, 129, 0.65);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), var(--surface));
   }
-  .radar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .radar-dot {
-    width: 10px; height: 10px; border-radius: 50%; background: var(--red);
-    box-shadow: 0 0 8px rgba(244,63,94,0.7); flex-shrink: 0;
+  .hero-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .radar-bar.hot .radar-dot { background: var(--emerald); box-shadow: 0 0 10px rgba(16,185,129,0.85); }
-  .radar-title { font-weight: 800; font-size: 0.9rem; color: #fff; }
-  .radar-sub { font-size: 0.78rem; color: var(--muted); }
-  .radar-drawer { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; display: none; }
+  .hero-main { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .call-pill {
+    font-size: 1.15rem; font-weight: 900; letter-spacing: 0.06em;
+    padding: 7px 18px; border-radius: 10px; text-transform: uppercase;
+    background: var(--red); color: #fff; box-shadow: 0 0 16px rgba(244, 63, 94, 0.4);
+  }
+  .hero.buy .call-pill {
+    background: var(--green); color: #042f2e; box-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
+  }
+  .hero-text h2 { font-size: 1.08rem; font-weight: 800; color: #fff; }
+  .hero-text p { font-size: 0.83rem; color: #cbd5e1; margin-top: 2px; max-width: 680px; }
+
+  .radar-drawer { margin-top: 14px; border-top: 1px solid rgba(148,163,184,0.2); padding-top: 12px; display: none; }
   .radar-drawer.open { display: block; }
-  .radar-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .radar-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
   .radar-table th {
     text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;
     color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border);
   }
-  .radar-table td { padding: 7px 8px; border-bottom: 1px solid rgba(36,51,82,0.55); vertical-align: middle; }
+  .radar-table td { padding: 7px 8px; border-bottom: 1px solid rgba(38,54,89,0.55); vertical-align: middle; }
   .radar-table tr:last-child td { border-bottom: none; }
   .radar-table tr.clickable-row { cursor: pointer; }
-  .radar-table tr.clickable-row:hover { background: rgba(56,189,248,0.06); }
+  .radar-table tr.clickable-row:hover { background: rgba(56,189,248,0.07); }
   .badge {
-    display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 800;
+    display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 0.7rem; font-weight: 800;
   }
-  .badge.play  { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
+  .badge.buy   { background: var(--green-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
   .badge.watch { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
-  .badge.skip  { background: var(--red-bg); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
+  .badge.hold  { background: var(--red-bg); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
   .radar-foot {
     margin-top: 10px; font-size: 0.76rem; color: var(--muted);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
@@ -89,99 +97,95 @@
   .radar-foot a:hover { text-decoration: underline; }
 
   /* Tabs */
-  .tabs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px;
-  }
-  @media (max-width: 720px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 700px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
   .tab {
     background: var(--surface); border: 1px solid var(--border); color: var(--muted);
     padding: 11px 12px; border-radius: 10px; cursor: pointer; text-align: left;
     transition: all 0.15s; display: flex; flex-direction: column; gap: 2px;
   }
-  .tab:hover { border-color: #3b5280; color: var(--text); }
+  .tab:hover { border-color: #3f588a; color: var(--text); }
   .tab.active {
-    background: linear-gradient(135deg, #162a4a, #11223d);
-    border-color: var(--emerald); color: #fff;
+    background: linear-gradient(135deg, #172b4d, #11223d);
+    border-color: var(--green); color: #fff;
     box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
   }
-  .tab .t-title { font-weight: 700; font-size: 0.92rem; }
+  .tab .t-title { font-weight: 800; font-size: 0.92rem; }
   .tab .t-sub { font-size: 0.74rem; color: var(--muted); }
   .tab.active .t-sub { color: #6ee7b7; }
 
-  /* Panels & Layout */
+  /* Layout & Cards */
   .panel { display: none; }
   .panel.active { display: block; }
-  .grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; align-items: start; }
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; align-items: start; }
   @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
 
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     padding: 16px; margin-bottom: 16px;
   }
-  .card h2 {
-    font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em;
+  .card h3 {
+    font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;
     color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
   }
 
   /* Controls */
   .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 14px; }
   .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 0.76rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .field label { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   input[type="number"], select, input[type="text"] {
     background: var(--bg); color: #fff; border: 1px solid var(--border);
-    padding: 8px 11px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; outline: none;
+    padding: 8px 11px; border-radius: 8px; font-size: 0.92rem; font-weight: 700; outline: none;
   }
-  input[type="number"]:focus, select:focus, input[type="text"]:focus { border-color: var(--emerald); }
-  input[type="range"] { accent-color: var(--emerald); width: 170px; cursor: pointer; }
+  input[type="number"]:focus, select:focus, input[type="text"]:focus { border-color: var(--green); }
+  input[type="range"] { accent-color: var(--green); width: 170px; cursor: pointer; }
   .presets { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
   .chip {
     background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
     padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 600; cursor: pointer;
   }
-  .chip:hover, .chip.active { border-color: var(--emerald); color: #fff; background: rgba(16, 185, 129, 0.18); }
+  .chip:hover, .chip.active { border-color: var(--green); color: #fff; background: rgba(16, 185, 129, 0.18); }
 
   .toggle-wrap {
     display: inline-flex; align-items: center; gap: 8px; background: var(--bg);
     border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer;
-    font-size: 0.86rem; font-weight: 600; user-select: none;
+    font-size: 0.85rem; font-weight: 700; user-select: none;
   }
-  .toggle-wrap input { accent-color: var(--emerald); width: 16px; height: 16px; cursor: pointer; }
+  .toggle-wrap input { accent-color: var(--green); width: 16px; height: 16px; cursor: pointer; }
 
   .btn-primary {
     background: linear-gradient(135deg, #10b981, #059669); color: #042f2e;
-    border: none; padding: 10px 18px; border-radius: 9px; font-weight: 800; font-size: 0.9rem;
+    border: none; padding: 10px 18px; border-radius: 9px; font-weight: 900; font-size: 0.9rem;
     cursor: pointer; transition: transform 0.1s, filter 0.15s;
   }
   .btn-primary:hover { filter: brightness(1.08); }
   .btn-primary:active { transform: scale(0.98); }
   .btn-secondary {
     background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    padding: 9px 14px; border-radius: 9px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    padding: 9px 14px; border-radius: 9px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
   }
   .btn-secondary:hover { border-color: var(--blue); color: #fff; }
 
-  /* Verdict banner */
+  /* Inline Verdict */
   .verdict {
-    border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
-    border: 1px solid transparent; display: flex; flex-direction: column; gap: 4px;
+    border-radius: 10px; padding: 11px 14px; margin-bottom: 14px;
+    border: 1px solid transparent; display: flex; flex-direction: column; gap: 3px;
   }
-  .verdict.play { background: var(--emerald-bg); border-color: rgba(16, 185, 129, 0.45); }
+  .verdict.buy  { background: var(--green-bg); border-color: rgba(16, 185, 129, 0.45); }
   .verdict.rec  { background: var(--blue-bg); border-color: rgba(56, 189, 248, 0.45); }
-  .verdict.skip { background: var(--red-bg); border-color: rgba(244, 63, 94, 0.45); }
-  .verdict .v-head { font-weight: 800; font-size: 0.95rem; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .verdict.play .v-head { color: #34d399; }
+  .verdict.hold { background: var(--red-bg); border-color: rgba(244, 63, 94, 0.45); }
+  .verdict .v-head { font-weight: 900; font-size: 0.94rem; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .verdict.buy  .v-head { color: #34d399; }
   .verdict.rec  .v-head { color: #38bdf8; }
-  .verdict.skip .v-head { color: #fb7185; }
+  .verdict.hold .v-head { color: #fb7185; }
   .verdict .v-body { font-size: 0.83rem; color: var(--text); }
 
-  /* KPI strip */
+  /* KPIs */
   .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
   @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
-  .kpi {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
-  }
-  .kpi .k-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .kpi .k-val { font-size: 1.05rem; font-weight: 800; color: #fff; margin-top: 2px; }
+  .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+  .kpi .k-lbl { font-size: 0.71rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .k-val { font-size: 1.04rem; font-weight: 800; color: #fff; margin-top: 2px; }
   .kpi .k-sub { font-size: 0.74rem; color: var(--muted); margin-top: 1px; }
 
   /* Generated lines */
@@ -191,7 +195,7 @@
     padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center;
     justify-content: space-between; gap: 8px; cursor: pointer; transition: border-color 0.15s;
   }
-  .line-row:hover, .line-row.selected { border-color: var(--emerald); background: #0f1b31; }
+  .line-row:hover, .line-row.selected { border-color: var(--green); background: #0f1b31; }
   .line-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .g-idx {
     font-size: 0.74rem; font-weight: 800; color: var(--muted); background: var(--surface-2);
@@ -199,28 +203,24 @@
   }
   .balls { display: flex; gap: 6px; flex-wrap: wrap; }
   .ball {
-    width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center;
-    justify-content: center; font-weight: 800; font-size: 0.88rem;
+    width: 35px; height: 35px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; font-weight: 800; font-size: 0.9rem;
     background: linear-gradient(145deg, #10b981, #047857); color: #fff;
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.28);
   }
-  .ball.anchor { background: linear-gradient(145deg, #f59e0b, #b45309); color: #fff; }
-  .ball.med-low { background: linear-gradient(145deg, #0ea5e9, #0369a1); }
-  .line-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 0.74rem; }
+  .ball.anchor { background: linear-gradient(145deg, #f59e0b, #b45309); }
+  .line-meta { display: flex; gap: 6px; align-items: center; font-size: 0.74rem; }
   .pill {
-    padding: 2px 7px; border-radius: 99px; font-weight: 700;
+    padding: 2px 8px; border-radius: 99px; font-weight: 700;
     background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
   }
-  .pill.ok { background: var(--emerald-bg); color: #34d399; border-color: rgba(16,185,129,0.4); }
-  .pill.flag { background: var(--red-bg); color: #fb7185; border-color: rgba(244,63,94,0.4); }
+  .pill.ok { background: var(--green-bg); color: #34d399; border-color: rgba(16,185,129,0.4); }
 
-  /* 10-column playslip X-ray */
-  .slip-grid {
-    display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 8px;
-  }
+  /* 10-column playslip */
+  .slip-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 8px; }
   .slip-cell {
     aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center;
-    font-size: 0.76rem; font-weight: 700; border: 1px solid var(--border);
+    font-size: 0.75rem; font-weight: 700; border: 1px solid var(--border);
     background: var(--bg); color: #64748b; user-select: none; transition: 0.12s;
   }
   .slip-cell.over { background: rgba(244, 63, 94, 0.12); color: #fb7185; border-color: rgba(244, 63, 94, 0.3); text-decoration: line-through; }
@@ -241,17 +241,39 @@
   .leg-item { display: inline-flex; align-items: center; gap: 5px; }
   .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
-  /* Audit flags */
+  /* Audit list */
   .audit-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-  .audit-list li {
-    padding: 8px 10px; border-radius: 8px; font-size: 0.83rem; font-weight: 600;
-    background: var(--bg); border: 1px solid var(--border);
-  }
-  .audit-list li.good { border-color: rgba(16,185,129,0.45); color: #6ee7b7; background: var(--emerald-bg); }
+  .audit-list li { padding: 8px 10px; border-radius: 8px; font-size: 0.83rem; font-weight: 600; border: 1px solid var(--border); }
+  .audit-list li.good { border-color: rgba(16,185,129,0.45); color: #6ee7b7; background: var(--green-bg); }
   .audit-list li.bad  { border-color: rgba(244,63,94,0.45); color: #fda4af; background: var(--red-bg); }
 
+  /* Explainer Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 10, 20, 0.78); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h2 { font-size: 1.15rem; font-weight: 900; color: #fff; }
+  .modal-close {
+    background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+    width: 32px; height: 32px; border-radius: 8px; font-size: 1.1rem; cursor: pointer;
+  }
+  .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 620px) { .exp-grid { grid-template-columns: 1fr; } }
+  .exp-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 13px;
+  }
+  .exp-box h4 { font-size: 0.86rem; font-weight: 800; color: #34d399; margin-bottom: 5px; }
+  .exp-box p { font-size: 0.81rem; color: #cbd5e1; }
+
   footer {
-    margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border);
+    margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border);
     font-size: 0.77rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
 </style>
@@ -260,26 +282,26 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>Game Plan #2 — Australian Lottery Smart Generator</h1>
-      <p>Level-3 Anti-Crowding Geometry • Out-of-Sample Validated (5,200+ Official Draws) • Browser Crypto RNG</p>
+      <h1>Degenerate Lottery Generator</h1>
+      <p>For you &amp; a few mates • Only buy when the maths stops ripping you off</p>
     </div>
     <div class="header-actions">
-      <a class="btn-pdf" href="GAME_PLAN_2_LOTTERY_CHEAT_SHEET.pdf" target="_blank" rel="noopener">
-        &#128196; 1-Page Cheat Sheet PDF
-      </a>
+      <button id="open-explainer" class="btn-ghost" type="button">&#10067; How It Works</button>
+      <a class="btn-ghost" href="GAME_PLAN_2_LOTTERY_CHEAT_SHEET.pdf" target="_blank" rel="noopener">&#128196; 1-Page Cheat Sheet</a>
     </div>
   </header>
 
-  <section id="radar-bar" class="radar-bar">
-    <div class="radar-top">
-      <div class="radar-left">
-        <span class="radar-dot" aria-hidden="true"></span>
-        <div>
-          <div class="radar-title" id="radar-headline">Loading Live 14-Day Game Plan #2 Radar...</div>
-          <div class="radar-sub" id="radar-summary">Checking official Lotterywest upcoming Oz Lotto &amp; Millionaire Medley schedule</div>
+  <!-- ==================== GIANT HOLD / BUY HERO ==================== -->
+  <section id="hero" class="hero">
+    <div class="hero-top">
+      <div class="hero-main">
+        <span id="hero-call" class="call-pill">HOLD</span>
+        <div class="hero-text">
+          <h2 id="hero-headline">Checking live Australian draws...</h2>
+          <p id="hero-detail">Auto-synced every 6 hours from official Lotterywest draw data.</p>
         </div>
       </div>
-      <button id="radar-toggle" class="btn-secondary" type="button">View 14-Day Schedule &#9662;</button>
+      <button id="radar-toggle" class="btn-secondary" type="button">Next 14 Days &#9662;</button>
     </div>
     <div id="radar-drawer" class="radar-drawer">
       <div style="overflow-x:auto;">
@@ -289,9 +311,9 @@
               <th>Date</th>
               <th>Game</th>
               <th>Draw</th>
-              <th>Jackpot / Event</th>
-              <th>Signal</th>
-              <th>Why</th>
+              <th>Jackpot</th>
+              <th>Call</th>
+              <th>Note</th>
             </tr>
           </thead>
           <tbody id="radar-tbody"></tbody>
@@ -304,96 +326,93 @@
     </div>
   </section>
 
+  <!-- ==================== GAME TABS ==================== -->
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="oz">
-      <span class="t-title">Oz Lotto (7/47)</span>
-      <span class="t-sub">Window C • $73M+ Boost / $90M+</span>
+      <span class="t-title">Oz Lotto</span>
+      <span class="t-sub">BUY at $90M+ or $73M+ Boost</span>
     </button>
     <button class="tab" data-tab="medley">
-      <span class="t-title">Millionaire Medley (6/45)</span>
-      <span class="t-sub">Window B • Promo Weeks (83–99%)</span>
+      <span class="t-title">Millionaire Medley</span>
+      <span class="t-sub">BUY on Promo Weeks only</span>
     </button>
     <button class="tab" data-tab="lucky">
-      <span class="t-title">Lucky Lotteries (+EV)</span>
-      <span class="t-sub">Window A • Mega ≥$37M / Super ≥$29.5M</span>
+      <span class="t-title">Lucky Lotteries</span>
+      <span class="t-sub">BUY at $37M+ Mega / $29.5M+ Super</span>
     </button>
     <button class="tab" data-tab="audit">
       <span class="t-title">Check My Numbers</span>
-      <span class="t-sub">Interactive Level-3 Playslip Auditor</span>
+      <span class="t-sub">Roast your mates' birthdays</span>
     </button>
   </nav>
 
   <!-- ==================== TAB 1: OZ LOTTO ==================== -->
   <section id="panel-oz" class="panel active">
     <div class="grid-2">
-      <div>
-        <div class="card">
-          <h2>Oz Lotto Settings &amp; Window C Gate</h2>
-          <div class="controls">
-            <div class="field">
-              <label for="oz-games">Games</label>
-              <input id="oz-games" type="number" min="1" max="20" value="4" style="width:82px">
-              <div class="presets">
-                <button class="chip active" data-oz-g="4">4g ($5.80)</button>
-                <button class="chip" data-oz-g="8">8g ($11.60)</button>
-                <button class="chip" data-oz-g="12">12g ($17.40)</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="oz-jp">Jackpot ($M): <strong id="oz-jp-lbl" style="color:#fff">$95M</strong></label>
-              <input id="oz-jp" type="range" min="4" max="150" step="1" value="95">
-              <div class="presets">
-                <button class="chip" data-oz-jp="20">$20M</button>
-                <button class="chip" data-oz-jp="75">$75M</button>
-                <button class="chip active" data-oz-jp="95">$95M</button>
-                <button class="chip" data-oz-jp="100">$100M</button>
-              </div>
-            </div>
-            <label class="toggle-wrap">
-              <input id="oz-boost" type="checkbox">
-              <span>+30% Prize Boost</span>
-            </label>
-          </div>
-
-          <div id="oz-verdict" class="verdict"></div>
-
-          <div class="kpis">
-            <div class="kpi">
-              <div class="k-lbl">Surge-Adj. Smart RTP</div>
-              <div class="k-val" id="oz-kpi-rtp">—</div>
-              <div class="k-sub" id="oz-kpi-qp">QuickPick: —</div>
-            </div>
-            <div class="kpi">
-              <div class="k-lbl">Cheapest WA Split</div>
-              <div class="k-val" id="oz-kpi-cost">—</div>
-              <div class="k-sub" id="oz-kpi-split">—</div>
-            </div>
-            <div class="kpi">
-              <div class="k-lbl">The Lott / Reseller</div>
-              <div class="k-val" id="oz-kpi-alt">—</div>
-              <div class="k-sub">Avoid $1.65 resellers</div>
+      <div class="card">
+        <h3>Oz Lotto Number Generator</h3>
+        <div class="controls">
+          <div class="field">
+            <label for="oz-games">Games</label>
+            <input id="oz-games" type="number" min="1" max="20" value="4" style="width:82px">
+            <div class="presets">
+              <button class="chip active" data-oz-g="4">4g ($5.80)</button>
+              <button class="chip" data-oz-g="8">8g ($11.60)</button>
+              <button class="chip" data-oz-g="12">12g ($17.40)</button>
             </div>
           </div>
-
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-            <button id="oz-gen-btn" class="btn-primary">&#9889; Generate Fresh Oz Lotto Lines</button>
-            <button id="oz-copy-btn" class="btn-secondary">Copy Lines</button>
+          <div class="field">
+            <label for="oz-jp">Jackpot: <strong id="oz-jp-lbl" style="color:#fff">$95M</strong></label>
+            <input id="oz-jp" type="range" min="4" max="150" step="1" value="95">
+            <div class="presets">
+              <button class="chip" data-oz-jp="20">$20M</button>
+              <button class="chip" data-oz-jp="75">$75M</button>
+              <button class="chip active" data-oz-jp="95">$95M</button>
+              <button class="chip" data-oz-jp="100">$100M</button>
+            </div>
           </div>
-
-          <div id="oz-lines" class="lines-list"></div>
+          <label class="toggle-wrap">
+            <input id="oz-boost" type="checkbox">
+            <span>+30% Prize Boost</span>
+          </label>
         </div>
+
+        <div id="oz-verdict" class="verdict"></div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k-lbl">Est. Return / $1</div>
+            <div class="k-val" id="oz-kpi-rtp">—</div>
+            <div class="k-sub" id="oz-kpi-qp">QuickPick: —</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Cheapest WA Ticket</div>
+            <div class="k-val" id="oz-kpi-cost">—</div>
+            <div class="k-sub" id="oz-kpi-split">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">The Lott / Reseller</div>
+            <div class="k-val" id="oz-kpi-alt">—</div>
+            <div class="k-sub">Never pay $1.65/g</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <button id="oz-gen-btn" class="btn-primary">&#127922; Roll Fresh Numbers</button>
+          <button id="oz-copy-btn" class="btn-secondary">&#128203; Copy for Group Chat</button>
+        </div>
+
+        <div id="oz-lines" class="lines-list"></div>
       </div>
 
-      <div>
-        <div class="card">
-          <h2>10-Column Playslip X-Ray (1–47) <span id="oz-slip-label" style="color:#34d399">G1</span></h2>
-          <p style="font-size:0.78rem; color:var(--muted);">Click any generated line to inspect its geometry. Zero vertical columns (<code>d=10</code>), 1–2 adjacent horizontal pairs (<code>d=1</code>), anchored on <code>46/47</code>.</p>
-          <div id="oz-slip" class="slip-grid"></div>
-          <div class="legend">
-            <span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>46–47 Anchor</span>
-            <span class="leg-item"><span class="swatch" style="background:#10b981"></span>32–45 High Pool</span>
-            <span class="leg-item"><span class="swatch" style="background:rgba(244,63,94,0.45)"></span>Overcrowded Dozen</span>
-          </div>
+      <div class="card">
+        <h3>Playslip Preview (1–47) <span id="oz-slip-label" style="color:#34d399">G1</span></h3>
+        <p style="font-size:0.78rem; color:var(--muted);">Tap any line to preview. High numbers only (<code>32–47</code>), anchored on <code>46/47</code>, no vertical columns.</p>
+        <div id="oz-slip" class="slip-grid"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>46–47 Sweet Spot</span>
+          <span class="leg-item"><span class="swatch" style="background:#10b981"></span>32–45 High Pool</span>
+          <span class="leg-item"><span class="swatch" style="background:rgba(244,63,94,0.45)"></span>Crowded Birthdays</span>
         </div>
       </div>
     </div>
@@ -402,67 +421,63 @@
   <!-- ==================== TAB 2: MILLIONAIRE MEDLEY ==================== -->
   <section id="panel-medley" class="panel">
     <div class="grid-2">
-      <div>
-        <div class="card">
-          <h2>Millionaire Medley / Weekday Windfall (Window B)</h2>
-          <div class="controls">
-            <div class="field">
-              <label for="med-games">Games (Min 3)</label>
-              <input id="med-games" type="number" min="3" max="18" value="3" style="width:86px">
-              <div class="presets">
-                <button class="chip active" data-med-g="3">3g ($2.00)</button>
-                <button class="chip" data-med-g="6">6g ($4.00)</button>
-                <button class="chip" data-med-g="9">9g ($6.00)</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="med-promo">Promo Week Status</label>
-              <select id="med-promo">
-                <option value="none">Normal Week (~54% RTP — Skip)</option>
-                <option value="double" selected>Double Win Day Promo (~83% RTP)</option>
-                <option value="cashcade">$1M Cashcade Peak Promo (~99% RTP)</option>
-              </select>
+      <div class="card">
+        <h3>Millionaire Medley / Weekday Windfall</h3>
+        <div class="controls">
+          <div class="field">
+            <label for="med-games">Games (Min 3)</label>
+            <input id="med-games" type="number" min="3" max="18" value="3" style="width:86px">
+            <div class="presets">
+              <button class="chip active" data-med-g="3">3g ($2.00)</button>
+              <button class="chip" data-med-g="6">6g ($4.00)</button>
+              <button class="chip" data-med-g="9">9g ($6.00)</button>
             </div>
           </div>
-
-          <div id="med-verdict" class="verdict"></div>
-
-          <div class="kpis">
-            <div class="kpi">
-              <div class="k-lbl">OOS Validated Smart RTP</div>
-              <div class="k-val" id="med-kpi-rtp">—</div>
-              <div class="k-sub" id="med-kpi-qp">QP: — | Birthdays: —</div>
-            </div>
-            <div class="kpi">
-              <div class="k-lbl">Cheapest WA Split</div>
-              <div class="k-val" id="med-kpi-cost">—</div>
-              <div class="k-sub" id="med-kpi-split">—</div>
-            </div>
-            <div class="kpi">
-              <div class="k-lbl">100% Mon Signal</div>
-              <div class="k-val">22/22 Wed</div>
-              <div class="k-sub">20/22 Fri (91%) follow Mon</div>
-            </div>
+          <div class="field">
+            <label for="med-promo">Week Type</label>
+            <select id="med-promo">
+              <option value="none">Normal Week — HOLD</option>
+              <option value="double" selected>Double Win Promo — BUY (~83%)</option>
+              <option value="cashcade">$1M Cashcade Promo — STRONG BUY (~99%)</option>
+            </select>
           </div>
-
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-            <button id="med-gen-btn" class="btn-primary">&#9889; Generate Fresh Medley Lines</button>
-            <button id="med-copy-btn" class="btn-secondary">Copy Lines</button>
-          </div>
-
-          <div id="med-lines" class="lines-list"></div>
         </div>
+
+        <div id="med-verdict" class="verdict"></div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k-lbl">Est. Return / $1</div>
+            <div class="k-val" id="med-kpi-rtp">—</div>
+            <div class="k-sub" id="med-kpi-qp">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Cheapest WA Ticket</div>
+            <div class="k-val" id="med-kpi-cost">—</div>
+            <div class="k-sub" id="med-kpi-split">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Monday Rule</div>
+            <div class="k-val">100% Wed</div>
+            <div class="k-sub">Monday promos repeat Wed &amp; Fri</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <button id="med-gen-btn" class="btn-primary">&#127922; Roll Fresh Numbers</button>
+          <button id="med-copy-btn" class="btn-secondary">&#128203; Copy for Group Chat</button>
+        </div>
+
+        <div id="med-lines" class="lines-list"></div>
       </div>
 
-      <div>
-        <div class="card">
-          <h2>10-Column Playslip X-Ray (1–45) <span id="med-slip-label" style="color:#34d399">G1</span></h2>
-          <p style="font-size:0.78rem; color:var(--muted);">Strictly <code>32–45</code>, 1–2 adjacent pairs (<code>d=1</code>), zero vertical columns (<code>d=10</code>). Buy WA tickets in multiples of 3 games (<code>$2.00</code> saves <code>1.23%</code> vs 4g <code>$2.70</code>).</p>
-          <div id="med-slip" class="slip-grid"></div>
-          <div class="legend">
-            <span class="leg-item"><span class="swatch" style="background:#10b981"></span>32–45 High Pool</span>
-            <span class="leg-item"><span class="swatch" style="background:rgba(244,63,94,0.45)"></span>Overcrowded Dozen</span>
-          </div>
+      <div class="card">
+        <h3>Playslip Preview (1–45) <span id="med-slip-label" style="color:#34d399">G1</span></h3>
+        <p style="font-size:0.78rem; color:var(--muted);">Strictly <code>32–45</code> with 1–2 pairs and zero vertical columns. Buy WA tickets in multiples of 3 games (<code>$2.00</code>).</p>
+        <div id="med-slip" class="slip-grid"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#10b981"></span>32–45 High Pool</span>
+          <span class="leg-item"><span class="swatch" style="background:rgba(244,63,94,0.45)"></span>Crowded Birthdays</span>
         </div>
       </div>
     </div>
@@ -471,20 +486,20 @@
   <!-- ==================== TAB 3: LUCKY LOTTERIES ==================== -->
   <section id="panel-lucky" class="panel">
     <div class="card">
-      <h2>Lucky Lotteries — Exact Markov +EV Gate (Window A)</h2>
+      <h3>Lucky Lotteries — HOLD / BUY Gate</h3>
       <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-        Lucky Lotteries is a <strong>finite capped raffle</strong> (sequential unique ticket numbers — no ball picking, <strong>0% jackpot sharing</strong>, and <strong>0% QuickPick surge decay</strong>). Sold direct via The Lott (NSW/QLD/VIC/SA/ACT/TAS/NT; not sold in WA).
+        No numbers to pick here — it's a capped raffle (unique sequential tickets, <strong>zero sharing</strong>). Sold via The Lott (not available in WA).
       </p>
       <div class="controls">
         <div class="field">
           <label>Game</label>
           <select id="lucky-type">
-            <option value="mega">Mega Jackpot ($5.70 • 200k cap • B/E $36.7M)</option>
-            <option value="super">Super Jackpot ($2.30 • 270k cap • B/E $29.1M)</option>
+            <option value="mega">Mega Jackpot ($5.70 • BUY at $37M+)</option>
+            <option value="super">Super Jackpot ($2.30 • BUY at $29.5M+)</option>
           </select>
         </div>
         <div class="field">
-          <label for="lucky-jp">Jackpot ($M): <strong id="lucky-jp-lbl" style="color:#fff">$40M</strong></label>
+          <label for="lucky-jp">Jackpot: <strong id="lucky-jp-lbl" style="color:#fff">$40M</strong></label>
           <input id="lucky-jp" type="range" min="1" max="100" step="0.5" value="40">
           <div class="presets">
             <button class="chip" data-ljp="10">$10M</button>
@@ -504,7 +519,7 @@
 
       <div class="kpis">
         <div class="kpi">
-          <div class="k-lbl">Exact Markov RTP</div>
+          <div class="k-lbl">Return per $1</div>
           <div class="k-val" id="lucky-kpi-rtp">—</div>
           <div class="k-sub" id="lucky-kpi-be">—</div>
         </div>
@@ -516,7 +531,7 @@
         <div class="kpi">
           <div class="k-lbl">Jackpot Odds / Ticket</div>
           <div class="k-val" id="lucky-kpi-odds">—</div>
-          <div class="k-sub">Unshared finite raffle</div>
+          <div class="k-sub">Never shared</div>
         </div>
       </div>
     </div>
@@ -526,18 +541,18 @@
   <section id="panel-audit" class="panel">
     <div class="grid-2">
       <div class="card">
-        <h2>Interactive Level-3 Line Auditor</h2>
+        <h3>Check Your (or Your Mate's) Numbers</h3>
         <div class="controls">
           <div class="field">
             <label for="audit-game">Game</label>
             <select id="audit-game">
-              <option value="oz">Oz Lotto (Pick 7 from 1–47)</option>
-              <option value="medley">Millionaire Medley (Pick 6 from 1–45)</option>
+              <option value="oz">Oz Lotto (7 numbers)</option>
+              <option value="medley">Millionaire Medley (6 numbers)</option>
             </select>
           </div>
           <div class="field" style="flex:1; min-width:220px;">
-            <label for="audit-input">Comma-separated numbers (or click grid)</label>
-            <input id="audit-input" type="text" value="34, 38, 39, 41, 43, 46, 47" placeholder="e.g. 34, 38, 39, 41, 43, 46, 47">
+            <label for="audit-input">Type numbers or tap the grid</label>
+            <input id="audit-input" type="text" value="34, 38, 39, 41, 43, 46, 47">
           </div>
           <button id="audit-clear" class="btn-secondary">Clear</button>
         </div>
@@ -547,22 +562,55 @@
       </div>
 
       <div class="card">
-        <h2>Click Numbers on Playslip <span id="audit-count" style="color:#34d399">7 / 7</span></h2>
-        <p style="font-size:0.78rem; color:var(--muted);">Tap balls to test your own numbers against all Level-3 crowding traps.</p>
+        <h3>Tap Numbers <span id="audit-count" style="color:#34d399">7 / 7</span></h3>
         <div id="audit-slip" class="slip-grid"></div>
       </div>
     </div>
   </section>
 
   <footer>
-    <span>Reality Check: Even at 100%+ EV, Div 1 odds remain 1 in 9.5M (Lucky Mega) to 1 in 62.9M (Oz Lotto). Only spend recreational money you can afford to lose.</span>
-    <span>Runs 100% locally in your browser via Web Crypto API</span>
+    <span>Still a lottery — Div 1 odds are 1 in 9.5M to 62.9M. Only toss in beer money you're happy to burn.</span>
+    <span>Fresh crypto-random lines in your browser • Zero tracking</span>
   </footer>
+</div>
+
+<!-- ==================== EXPLAINER MODAL ==================== -->
+<div id="explainer-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exp-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="exp-title">How Degenerate Lottery Generator Works (60-Second Version)</h2>
+      <button id="close-explainer" class="modal-close" type="button" aria-label="Close">&times;</button>
+    </div>
+    <p style="font-size:0.84rem; color:#cbd5e1; margin-bottom:14px;">
+      You <strong>cannot predict lottery balls</strong> — we tested 32 years of Australian draws and they're dead random. Every edge here comes from <strong>when you play</strong>, <strong>not sharing your win with strangers</strong>, and <strong>not overpaying on ticket fees</strong>.
+    </p>
+    <div class="exp-grid">
+      <div class="exp-box">
+        <h4>1. Why we HOLD ~90% of the time</h4>
+        <p>Normal weekly draws return <strong>40–50¢ per $1</strong>. Waiting for <strong>$90M+ Oz Lotto</strong> (or $73M+ with a +30% Prize Boost), <strong>Medley Promo Weeks</strong> (~9 weeks/yr), or <strong>$37M+ Lucky Lotteries</strong> lifts expected return to <strong>83%–125%+</strong>.</p>
+      </div>
+      <div class="exp-box">
+        <h4>2. Why 32–47 (plus 46 &amp; 47)</h4>
+        <p>Every prize pool is split between winners. Millions of people play birthdays (<code>1–31</code>) and old saved sets that stop at <code>45</code> (Oz Lotto added 46 &amp; 47 in 2022). High numbers win just as often — you just keep more of the pool.</p>
+      </div>
+      <div class="exp-box">
+        <h4>3. Why pairs like 38–39 are GOOD</h4>
+        <p>People avoid adjacent numbers because they "don't look random", so lines with 1–2 pairs have <strong>4–14% fewer co-winners</strong>. Meanwhile, people click straight down vertical columns (like <code>34 &amp; 44</code>) — so this tool blocks all vertical columns automatically.</p>
+      </div>
+      <div class="exp-box">
+        <h4>4. Skip the sucker traps</h4>
+        <p>In WA, buy <strong>4-game Oz splits ($5.80)</strong> and <strong>3-game Medley tickets ($2.00)</strong> to dodge rounding up. Never touch <strong>QuickPicks</strong>, <strong>Systems</strong>, <strong>Powerball</strong> (even $200M only returns ~67%), or <strong>$1.65 resellers</strong>.</p>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <a class="btn-ghost" href="GAME_PLAN_2_LOTTERY_CHEAT_SHEET.pdf" target="_blank" rel="noopener">&#128196; Open Full 1-Page Cheat Sheet PDF</a>
+      <button id="done-explainer" class="btn-primary" type="button">Got It — Back to Numbers</button>
+    </div>
+  </div>
 </div>
 
 <script>
 (() => {
-  // === Validated Model Constants (from official draw analysis, Dec 2026) ===
   const OVERCROWDED = new Set([1, 3, 5, 7, 8, 9, 11, 12, 13, 19, 21, 27]);
   const OZ_WEIGHTS = {32:0.966,33:0.993,34:0.97,35:0.99,36:0.945,37:0.969,38:0.947,39:0.933,40:0.944,41:0.932,42:0.962,43:0.945,44:0.941,45:0.978,46:0.831,47:0.836};
   const MED_WEIGHTS = {32:0.852,33:0.89,34:0.844,35:0.89,36:0.86,37:0.812,38:0.82,39:0.78,40:0.868,41:0.788,42:0.836,43:0.804,44:0.796,45:0.828};
@@ -572,15 +620,14 @@
     4: 3.806555795402492e-5, 5: 0.00022238299646825082, 6: 0.005498358371136932, 7: 0.014104847461180724
   };
   const OZ_ALPHAS = {1:0.400, 2:0.022, 3:0.026, 4:0.020, 5:0.016, 6:0.198, 7:0.318};
-  const OZ_DRAW_POOL = 1.30 * 0.55; // $0.715 per game
+  const OZ_DRAW_POOL = 1.30 * 0.55;
   const MED_SCENARIOS = {
-    none:     { smart: 54.4, range: [54.2, 54.7], qp: 50.5, bday: 39.1 },
-    double:   { smart: 83.2, range: [82.9, 83.7], qp: 76.3, bday: 55.6 },
-    cashcade: { smart: 99.1, range: [98.7, 99.8], qp: 90.5, bday: 64.8 },
+    none:     { smart: 54.4, qp: 50.5, bday: 39.1 },
+    double:   { smart: 83.2, qp: 76.3, bday: 55.6 },
+    cashcade: { smart: 99.1, qp: 90.5, bday: 64.8 },
   };
   const MED_WA_TABLE = {3:2.00,4:2.70,5:3.35,6:4.05,7:4.70,8:5.40,9:6.05,10:6.70,12:8.05,15:10.05,20:13.45};
 
-  // === Cryptographically Secure Browser RNG ===
   function randInt(max) {
     const buf = new Uint32Array(1);
     const limit = Math.floor(0x100000000 / max) * max;
@@ -598,15 +645,9 @@
   }
   function randChoice(arr) { return arr[randInt(arr.length)]; }
 
-  // === Exact WA Bankers' Rounding Ticket Pricing ===
   function roundHalfEven5c(val) {
-    const scaled = val * 20;
-    const fl = Math.floor(scaled);
-    const frac = scaled - fl;
-    let rounded;
-    if (Math.abs(frac - 0.5) < 1e-9) rounded = (fl % 2 === 0) ? fl : fl + 1;
-    else rounded = Math.round(scaled);
-    return rounded / 20;
+    const scaled = val * 20, fl = Math.floor(scaled), frac = scaled - fl;
+    return (Math.abs(frac - 0.5) < 1e-9 ? (fl % 2 === 0 ? fl : fl + 1) : Math.round(scaled)) / 20;
   }
   function ozWaPrice(n) { return +(n * 1.30 + roundHalfEven5c(n * 1.30 * 0.12)).toFixed(2); }
   function ozWaSplit(n) {
@@ -614,22 +655,16 @@
     const tickets = Array(q).fill(4);
     if (r > 0) tickets.push(r);
     const cost = +tickets.reduce((a, t) => a + ozWaPrice(t), 0).toFixed(2);
-    const single = ozWaPrice(n);
-    return { tickets, cost, single, perGame: cost / n, lott: +(n * 1.50).toFixed(2), reseller: +(n * 1.65).toFixed(2) };
+    return { tickets, cost, perGame: cost / n, lott: +(n * 1.50).toFixed(2), reseller: +(n * 1.65).toFixed(2) };
   }
   function medWaPrice(n) { return MED_WA_TABLE[n] ?? +roundHalfEven5c(n * 0.60 * 1.12).toFixed(2); }
   function medWaSplit(n) {
     const q = Math.floor(n / 3), r = n % 3;
-    let tickets;
-    if (r === 0) tickets = Array(q).fill(3);
-    else if (r === 1) tickets = [...Array(q - 1).fill(3), 4];
-    else tickets = [...Array(q - 1).fill(3), 5];
+    const tickets = r === 0 ? Array(q).fill(3) : (r === 1 ? [...Array(q - 1).fill(3), 4] : [...Array(q - 1).fill(3), 5]);
     const cost = +tickets.reduce((a, t) => a + medWaPrice(t), 0).toFixed(2);
-    const single = medWaPrice(n);
-    return { tickets, cost, single, perGame: cost / n, lott: +(n * 0.70).toFixed(2) };
+    return { tickets, cost, perGame: cost / n, lott: +(n * 0.70).toFixed(2) };
   }
 
-  // === Level-3 Geometry Inspector ===
   function inspectLine(line, game) {
     const s = [...line].sort((a, b) => a - b);
     const adj = [], cols = [], d6 = [], d11 = [];
@@ -661,43 +696,32 @@
     const over = s.filter(b => OVERCROWDED.has(b));
     const anchors = s.filter(b => b === 46 || b === 47);
     const flags = [];
-    if (bdays.length) flags.push(`${bdays.length} birthday ball(s) ≤31: ${bdays.join(", ")}`);
-    if (over.length) flags.push(`Overcrowded dozen hit: ${over.join(", ")}`);
-    if (game === "oz" && anchors.length === 0) flags.push("Missing 46/47 Oz Lotto anchor");
-    if (adj.length === 0) flags.push("0 adjacent pairs (d=1) — add 1–2 pairs to dodge human spacing bias");
-    if (maxRun >= 4) flags.push(`Cliché run of ${maxRun} consecutive numbers`);
-    if (maxAp >= 5) flags.push(`Arithmetic progression of length ${maxAp}`);
-    if (cols.length) flags.push(`${cols.length} vertical column pair(s) (d=10): ${cols.map(p => p.join("-")).join(", ")}`);
-    if (d6.length + d11.length >= 3) flags.push(`Heavy grid diagonals (d=6/11): ${d6.length} d=6, ${d11.length} d=11`);
+    if (bdays.length) flags.push(`${bdays.length} birthday number(s) ≤31 (${bdays.join(", ")}) — heavy sharing`);
+    if (over.length) flags.push(`Super-crowded lucky number(s): ${over.join(", ")}`);
+    if (game === "oz" && anchors.length === 0) flags.push("Missing 46 or 47 (the least-picked Oz Lotto balls)");
+    if (adj.length === 0) flags.push("No adjacent pair (like 38–39) — humans space numbers out, so pairs split less");
+    if (maxRun >= 4) flags.push(`Long consecutive run of ${maxRun} — cliché pattern`);
+    if (maxAp >= 5) flags.push(`Evenly spaced pattern (${maxAp} numbers)`);
+    if (cols.length) flags.push(`Vertical column repeat(s) on the playslip: ${cols.map(p => p.join(" & ")).join(", ")}`);
+    if (d6.length + d11.length >= 3) flags.push("Too many playslip diagonal pairs");
 
-    return {
-      line: s, adj, cols, d6, d11, maxRun, maxAp, bdays, over, anchors, flags,
-      pass: flags.length === 0
-    };
+    return { line: s, adj, cols, d6, d11, maxRun, maxAp, bdays, over, anchors, flags, pass: flags.length === 0 };
   }
 
-  // === Level-3 Line Generator ===
   function generateLines(game, nGames) {
     const isOz = game === "oz";
-    const k = isOz ? 7 : 6;
-    const maxBall = isOz ? 47 : 45;
+    const k = isOz ? 7 : 6, maxBall = isOz ? 47 : 45;
     const weights = isOz ? OZ_WEIGHTS : MED_WEIGHTS;
     const byDigit = {};
-    for (let b = 32; b <= maxBall; b++) {
-      const d = b % 10;
-      (byDigit[d] ||= []).push(b);
-    }
+    for (let b = 32; b <= maxBall; b++) (byDigit[b % 10] ||= []).push(b);
     const digits = Object.keys(byDigit).map(Number);
-    const chosen = [];
-    const chosenKeys = new Set();
-    const usage = {};
+    const chosen = [], chosenKeys = new Set(), usage = {};
     for (let b = 32; b <= maxBall; b++) usage[b] = 0;
 
     for (let g = 0; g < nGames; g++) {
       const cands = new Map();
       for (let t = 0; t < 3000; t++) {
-        const pd = sampleWithoutReplacement(digits, k);
-        const line = pd.map(d => randChoice(byDigit[d])).sort((a, b) => a - b);
+        const line = sampleWithoutReplacement(digits, k).map(d => randChoice(byDigit[d])).sort((a, b) => a - b);
         const key = line.join(",");
         if (chosenKeys.has(key) || cands.has(key)) continue;
         const info = inspectLine(line, game);
@@ -714,8 +738,7 @@
         const usagePen = line.reduce((acc, b) => acc + usage[b] * usage[b], 0) * 3.0;
         const crowdPen = line.reduce((acc, b) => acc + weights[b], 0) * 18.0;
         const ovPen = (maxOv >= k - 2 ? 500 : 0) + 25 * Math.pow(Math.max(0, maxOv - (k - 4)), 2) + 3 * sqOv;
-        const cost = ovPen + usagePen + crowdPen + 10 * nDiag + (info.adj.length === 2 ? -1.5 : 0);
-        cands.set(key, { line, cost });
+        cands.set(key, { line, cost: ovPen + usagePen + crowdPen + 10 * nDiag + (info.adj.length === 2 ? -1.5 : 0) });
       }
       const ranked = [...cands.values()].sort((a, b) => a.cost - b.cost);
       if (!ranked.length) break;
@@ -730,7 +753,6 @@
     return chosen.map(s => [...s].sort((a, b) => a - b));
   }
 
-  // === Surge-Adjusted Oz Lotto EV ===
   function ozEv(jackpotM, boostPct, qJp) {
     const n = Math.max(7.5, OZ_COEFS[0] + OZ_COEFS[1] * jackpotM + OZ_COEFS[2] * jackpotM * jackpotM) * 1e6;
     const boost = 1 + boostPct / 100;
@@ -738,13 +760,10 @@
     const lam1 = g * n * OZ_PROBS[1];
     const ev1 = OZ_PROBS[1] * jackpotM * 1e6 * (1 - Math.exp(-lam1)) / lam1;
     let ev27 = 0;
-    for (let d = 2; d <= 7; d++) {
-      ev27 += OZ_ALPHAS[d] * OZ_DRAW_POOL / g * (1 - Math.exp(-g * n * OZ_PROBS[d]));
-    }
+    for (let d = 2; d <= 7; d++) ev27 += OZ_ALPHAS[d] * OZ_DRAW_POOL / g * (1 - Math.exp(-g * n * OZ_PROBS[d]));
     return ev1 + boost * ev27;
   }
 
-  // === Exact Lucky Lotteries Markov EV ===
   function luckyEv(type, jpM) {
     if (type === "mega") {
       const price = 5.70, pool = 200000, winners = 4218, cashPer = 316725 / pool;
@@ -759,7 +778,6 @@
     }
   }
 
-  // === Render Playslip Grid ===
   function renderSlip(el, maxBall, pickedSet, opts = {}) {
     el.innerHTML = "";
     for (let b = 1; b <= maxBall; b++) {
@@ -769,16 +787,12 @@
       else if (maxBall === 47 && b >= 46) cell.classList.add("anch");
       else if (b >= 32) cell.classList.add("high");
       if (pickedSet.has(b)) cell.classList.add("picked");
-      if (opts.onToggle) {
-        cell.classList.add("clickable");
-        cell.addEventListener("click", () => opts.onToggle(b));
-      }
+      if (opts.onToggle) { cell.classList.add("clickable"); cell.addEventListener("click", () => opts.onToggle(b)); }
       cell.textContent = b;
       el.appendChild(cell);
     }
   }
 
-  // === Render Lines List ===
   function renderLines(container, lines, game, slipEl, slipLblEl) {
     container.innerHTML = "";
     const maxBall = game === "oz" ? 47 : 45;
@@ -786,21 +800,11 @@
       const info = inspectLine(ln, game);
       const row = document.createElement("div");
       row.className = "line-row" + (idx === 0 ? " selected" : "");
-      const ballsHtml = ln.map(b => {
-        const cls = (game === "oz" && b >= 46) ? "ball anchor" : "ball";
-        return `<span class="${cls}">${b}</span>`;
-      }).join("");
-      const adjTxt = info.adj.map(p => p.join("-")).join(", ") || "none";
+      const ballsHtml = ln.map(b => `<span class="${game === "oz" && b >= 46 ? "ball anchor" : "ball"}">${b}</span>`).join("");
+      const adjTxt = info.adj.map(p => p.join("-")).join(", ");
       row.innerHTML = `
-        <div class="line-left">
-          <span class="g-idx">G${idx + 1}</span>
-          <div class="balls">${ballsHtml}</div>
-        </div>
-        <div class="line-meta">
-          <span class="pill">adj ${adjTxt}</span>
-          <span class="pill">0 col</span>
-          <span class="pill ok">OK</span>
-        </div>`;
+        <div class="line-left"><span class="g-idx">G${idx + 1}</span><div class="balls">${ballsHtml}</div></div>
+        <div class="line-meta"><span class="pill">pair ${adjTxt}</span><span class="pill ok">CLEAN</span></div>`;
       row.addEventListener("click", () => {
         container.querySelectorAll(".line-row").forEach(r => r.classList.remove("selected"));
         row.classList.add("selected");
@@ -809,13 +813,9 @@
       });
       container.appendChild(row);
     });
-    if (lines.length) {
-      slipLblEl.textContent = "G1";
-      renderSlip(slipEl, maxBall, new Set(lines[0]));
-    }
+    if (lines.length) { slipLblEl.textContent = "G1"; renderSlip(slipEl, maxBall, new Set(lines[0])); }
   }
 
-  // === OZ LOTTO CONTROLLER ===
   let ozLines = [];
   function updateOzMetrics() {
     const n = Math.max(1, Math.min(20, parseInt(document.getElementById("oz-games").value, 10) || 4));
@@ -828,25 +828,22 @@
     const rtp90 = ozEv(jp, boost, 0.90) / sp.perGame * 100;
     const rtpQp = ozEv(jp, boost, 1.00) / sp.perGame * 100;
 
-    document.getElementById("oz-kpi-rtp").textContent = `${rtp90.toFixed(1)}% – ${rtp85.toFixed(1)}%`;
-    document.getElementById("oz-kpi-qp").textContent = `QuickPick: ${rtpQp.toFixed(1)}% (6.44σ surge-adj.)`;
+    document.getElementById("oz-kpi-rtp").textContent = `${rtp90.toFixed(0)}–${rtp85.toFixed(0)}¢`;
+    document.getElementById("oz-kpi-qp").textContent = `QuickPick: ${rtpQp.toFixed(0)}¢`;
     document.getElementById("oz-kpi-cost").textContent = `$${sp.cost.toFixed(2)}`;
-    document.getElementById("oz-kpi-split").textContent = `WA split [${sp.tickets.join(", ")}] ($${sp.perGame.toFixed(3)}/g)`;
+    document.getElementById("oz-kpi-split").textContent = `Split [${sp.tickets.join(", ")}] ($${sp.perGame.toFixed(2)}/g)`;
     document.getElementById("oz-kpi-alt").textContent = `$${sp.lott.toFixed(2)} / $${sp.reseller.toFixed(2)}`;
 
     const vEl = document.getElementById("oz-verdict");
-    if (rtp90 >= 100) {
-      vEl.className = "verdict play";
-      vEl.innerHTML = `<div class="v-head"><span>STRONG PLAY (+EV)</span><span>$${jp}M + 30% Boost</span></div><div class="v-body">Positive expected value (${rtp90.toFixed(1)}%–${rtp85.toFixed(1)}% RTP) even under heavy mega-jackpot QuickPick surge.</div>`;
-    } else if (rtp85 >= 99) {
-      vEl.className = "verdict play";
-      vEl.innerHTML = `<div class="v-head"><span>PLAY (BREAK-EVEN / +EV)</span><span>$${jp}M${boost ? " + 30% Boost" : ""}</span></div><div class="v-body">Best national Oz Lotto window (${rtp90.toFixed(1)}%–${rtp85.toFixed(1)}% RTP). Buy official WA 4-game splits.</div>`;
+    if (rtp85 >= 99) {
+      vEl.className = "verdict buy";
+      vEl.innerHTML = `<div class="v-head"><span>BUY — BEST OZ LOTTO SPOT</span><span>$${jp}M${boost ? " + 30% Boost" : ""}</span></div><div class="v-body">Break-even / +EV territory (~${rtp90.toFixed(0)}–${rtp85.toFixed(0)}¢ back per $1). Grab WA 4-game splits.</div>`;
     } else if (jp >= 90) {
-      vEl.className = "verdict rec";
-      vEl.innerHTML = `<div class="v-head"><span>HIGH-VALUE RECREATIONAL</span><span>$${jp}M Regular</span></div><div class="v-body">Surge-adjusted smart RTP is ${rtp90.toFixed(1)}%–${rtp85.toFixed(1)}% (vs ~40% normal weeks and ~67% $200M Powerball). Acceptable if strictly capped.</div>`;
+      vEl.className = "verdict buy";
+      vEl.innerHTML = `<div class="v-head"><span>BUY — MEGA JACKPOT ZONE</span><span>$${jp}M</span></div><div class="v-body">~${rtp90.toFixed(0)}–${rtp85.toFixed(0)}¢ back per $1 (way better than normal ~40¢ weeks or $200M Powerball's ~67¢).</div>`;
     } else {
-      vEl.className = "verdict skip";
-      vEl.innerHTML = `<div class="v-head"><span>SKIP — BELOW GAME PLAN #2 TRIGGER</span><span>$${jp}M${boost ? " + 30% Boost" : ""}</span></div><div class="v-body">Wait for $90M+ regular or $73M+ paired with a +30% Prize Boost. Current smart RTP is only ${rtp90.toFixed(1)}%–${rtp85.toFixed(1)}%.</div>`;
+      vEl.className = "verdict hold";
+      vEl.innerHTML = `<div class="v-head"><span>HOLD — TOO SMALL</span><span>$${jp}M${boost ? " + 30% Boost" : ""}</span></div><div class="v-body">Only ~${rtp90.toFixed(0)}–${rtp85.toFixed(0)}¢ back per $1. Wait for $90M+ (or $73M+ with a +30% Prize Boost).</div>`;
     }
   }
   function regenOz() {
@@ -856,7 +853,6 @@
     updateOzMetrics();
   }
 
-  // === MEDLEY CONTROLLER ===
   let medLines = [];
   function updateMedMetrics() {
     const n = Math.max(3, Math.min(18, parseInt(document.getElementById("med-games").value, 10) || 3));
@@ -864,21 +860,21 @@
     const sp = medWaSplit(n);
     const sc = MED_SCENARIOS[promo];
 
-    document.getElementById("med-kpi-rtp").textContent = `${sc.smart.toFixed(1)}%`;
-    document.getElementById("med-kpi-qp").textContent = `QP: ${sc.qp.toFixed(1)}% | Birthdays: ${sc.bday.toFixed(1)}%`;
+    document.getElementById("med-kpi-rtp").textContent = `${sc.smart.toFixed(0)}¢`;
+    document.getElementById("med-kpi-qp").textContent = `QP: ${sc.qp.toFixed(0)}¢ • Birthdays: ${sc.bday.toFixed(0)}¢`;
     document.getElementById("med-kpi-cost").textContent = `$${sp.cost.toFixed(2)}`;
-    document.getElementById("med-kpi-split").textContent = `WA split [${sp.tickets.join(", ")}] ($${sp.perGame.toFixed(4)}/g; Lott $${sp.lott.toFixed(2)})`;
+    document.getElementById("med-kpi-split").textContent = `Split [${sp.tickets.join(", ")}] ($${sp.perGame.toFixed(3)}/g)`;
 
     const vEl = document.getElementById("med-verdict");
     if (promo === "cashcade") {
-      vEl.className = "verdict play";
-      vEl.innerHTML = `<div class="v-head"><span>STRONG PLAY — PEAK $1M CASHCADE</span><span>99.1% OOS Smart RTP</span></div><div class="v-body">Virtually break-even on a $0.667/game ticket with smooth lower-division wins. Watch Monday's promo signal to catch Wed &amp; Fri!</div>`;
+      vEl.className = "verdict buy";
+      vEl.innerHTML = `<div class="v-head"><span>BUY — $1M CASHCADE WEEK</span><span>~99¢ back per $1</span></div><div class="v-body">Basically break-even on a $2 WA 3-game ticket. Play Mon, Wed &amp; Fri.</div>`;
     } else if (promo === "double") {
-      vEl.className = "verdict rec";
-      vEl.innerHTML = `<div class="v-head"><span>PLAY — PROMO WEEK</span><span>83.2% OOS Smart RTP</span></div><div class="v-body">Double Win Day / promo week (~9 wks/yr). 22/22 Monday promos repeated Wed (100%) and 20/22 Fri (91%).</div>`;
+      vEl.className = "verdict buy";
+      vEl.innerHTML = `<div class="v-head"><span>BUY — PROMO WEEK</span><span>~83¢ back per $1</span></div><div class="v-body">Double Win Day week (~9 weeks/yr). Monday promos repeat Wed (100%) &amp; Fri (91%).</div>`;
     } else {
-      vEl.className = "verdict skip";
-      vEl.innerHTML = `<div class="v-head"><span>SKIP — NORMAL WEEK</span><span>54.4% OOS Smart RTP</span></div><div class="v-body">Skip the ~43 non-promo weeks per year. Wait for a Monday Double Win Day or Cashcade promo confirmation.</div>`;
+      vEl.className = "verdict hold";
+      vEl.innerHTML = `<div class="v-head"><span>HOLD — NORMAL WEEK</span><span>~54¢ back per $1</span></div><div class="v-body">Skip normal weeks. Wait until Monday flashes a Double Win / Cashcade promo.</div>`;
     }
   }
   function regenMed() {
@@ -888,39 +884,34 @@
     updateMedMetrics();
   }
 
-  // === LUCKY LOTTERIES CONTROLLER ===
   function updateLucky() {
     const type = document.getElementById("lucky-type").value;
     const jp = parseFloat(document.getElementById("lucky-jp").value) || 40;
     const qty = Math.max(1, parseInt(document.getElementById("lucky-qty").value, 10) || 5);
     document.getElementById("lucky-jp-lbl").textContent = `$${jp}M`;
     const r = luckyEv(type, jp);
-    const cost = qty * r.price;
-    const evTot = qty * r.ev;
-    const diff = evTot - cost;
+    const cost = qty * r.price, evTot = qty * r.ev, diff = evTot - cost;
 
     document.getElementById("lucky-kpi-rtp").textContent = `${r.rtp.toFixed(1)}%`;
-    document.getElementById("lucky-kpi-be").textContent = `Exact Break-Even: $${r.be.toFixed(1)}M`;
+    document.getElementById("lucky-kpi-be").textContent = `Break-even: $${r.be.toFixed(1)}M`;
     document.getElementById("lucky-kpi-ev").textContent = `$${evTot.toFixed(2)} vs $${cost.toFixed(2)}`;
-    document.getElementById("lucky-kpi-diff").textContent = `${diff >= 0 ? "+" : "-"}$${Math.abs(diff).toFixed(2)} expected (${qty} × $${r.price.toFixed(2)})`;
+    document.getElementById("lucky-kpi-diff").textContent = `${diff >= 0 ? "+" : "-"}$${Math.abs(diff).toFixed(2)} (${qty} × $${r.price.toFixed(2)})`;
     document.getElementById("lucky-kpi-odds").textContent = `1 in ${r.odds.toLocaleString()}`;
 
     const vEl = document.getElementById("lucky-verdict");
     if (r.rtp >= 100) {
-      vEl.className = "verdict play";
-      vEl.innerHTML = `<div class="v-head"><span>PLAY (+EV FINITE RAFFLE)</span><span>${r.rtp.toFixed(1)}% RTP</span></div><div class="v-body">Strictly above the $${r.be.toFixed(1)}M break-even with 0% jackpot splitting and 0% QuickPick surge decay. Buy direct via The Lott (keep spend strictly capped).</div>`;
+      vEl.className = "verdict buy";
+      vEl.innerHTML = `<div class="v-head"><span>BUY — ACTUALLY +EV</span><span>${r.rtp.toFixed(1)}% return</span></div><div class="v-body">Above $${r.be.toFixed(1)}M break-even with zero jackpot sharing. Buy direct via The Lott (not available in WA).</div>`;
     } else {
-      vEl.className = "verdict skip";
-      vEl.innerHTML = `<div class="v-head"><span>SKIP — BELOW $${r.be.toFixed(1)}M BREAK-EVEN</span><span>${r.rtp.toFixed(1)}% RTP</span></div><div class="v-body">Wait until ${type === "mega" ? "Mega reaches ≥ $37M" : "Super reaches ≥ $29.5M"}. Below break-even, Lucky Lotteries has poor base return (~31%).</div>`;
+      vEl.className = "verdict hold";
+      vEl.innerHTML = `<div class="v-head"><span>HOLD — WAIT FOR $${type === "mega" ? "37M+" : "29.5M+"}</span><span>${r.rtp.toFixed(1)}% return</span></div><div class="v-body">Too small right now. Don't buy Lucky Lotteries until it crosses break-even.</div>`;
     }
   }
 
-  // === LINE AUDITOR CONTROLLER ===
   let auditSet = new Set([34, 38, 39, 41, 43, 46, 47]);
   function updateAudit(fromInput = false) {
     const game = document.getElementById("audit-game").value;
-    const need = game === "oz" ? 7 : 6;
-    const maxBall = game === "oz" ? 47 : 45;
+    const need = game === "oz" ? 7 : 6, maxBall = game === "oz" ? 47 : 45;
     const inputEl = document.getElementById("audit-input");
     if (fromInput) {
       const nums = (inputEl.value.match(/\d+/g) || []).map(Number).filter(b => b >= 1 && b <= maxBall);
@@ -938,38 +929,33 @@
       }
     });
 
-    const vEl = document.getElementById("audit-verdict");
-    const listEl = document.getElementById("audit-list");
+    const vEl = document.getElementById("audit-verdict"), listEl = document.getElementById("audit-list");
     listEl.innerHTML = "";
     if (auditSet.size !== need) {
       vEl.className = "verdict rec";
-      vEl.innerHTML = `<div class="v-head"><span>SELECT ${need} NUMBERS</span><span>${auditSet.size} selected</span></div><div class="v-body">Pick ${need - auditSet.size} more number(s) on the grid or enter them above to run the full Level-3 crowding audit.</div>`;
+      vEl.innerHTML = `<div class="v-head"><span>PICK ${need} NUMBERS</span><span>${auditSet.size} picked</span></div><div class="v-body">Tap ${need - auditSet.size} more ball(s) to check this line.</div>`;
       return;
     }
     const info = inspectLine([...auditSet], game);
     if (info.pass) {
-      vEl.className = "verdict play";
-      vEl.innerHTML = `<div class="v-head"><span>PASSES ALL LEVEL-3 RULES</span><span>0 Flags</span></div><div class="v-body">Clean high-number line with ${info.adj.length} anti-crowded adjacent pair(s), 0 vertical columns, and low grid diagonals.</div>`;
+      vEl.className = "verdict buy";
+      vEl.innerHTML = `<div class="v-head"><span>CLEAN LINE — GOOD TO GO</span><span>0 traps</span></div><div class="v-body">No birthdays, no vertical columns, good adjacent pair(s).</div>`;
       listEl.innerHTML = `
-        <li class="good">&#10003; All ${need} balls strictly in 32–${maxBall} (0 birthday balls, 0 overcrowded dozen)</li>
-        ${game === "oz" ? `<li class="good">&#10003; Anchored on post-2022 blind spot: ${info.anchors.join(", ")}</li>` : ""}
-        <li class="good">&#10003; Includes ${info.adj.length} adjacent pair(s) (d=1): ${info.adj.map(p => p.join("-")).join(", ")}</li>
-        <li class="good">&#10003; 0 vertical column repeats (d=10) &amp; only ${info.d6.length + info.d11.length} diagonal(s) (d=6/11)</li>`;
+        <li class="good">&#10003; All ${need} numbers in 32–${maxBall} (dodges birthday crowds)</li>
+        ${game === "oz" ? `<li class="good">&#10003; Includes 46/47 sweet spot (${info.anchors.join(", ")})</li>` : ""}
+        <li class="good">&#10003; Adjacent pair(s): ${info.adj.map(p => p.join("-")).join(", ")} (humans skip these!)</li>
+        <li class="good">&#10003; Zero vertical playslip columns</li>`;
     } else {
-      vEl.className = "verdict skip";
-      vEl.innerHTML = `<div class="v-head"><span>CROWDING TRAPS DETECTED</span><span>${info.flags.length} Flag(s)</span></div><div class="v-body">This line exposes you to avoidable co-winner sharing. Fix the flagged items below:</div>`;
+      vEl.className = "verdict hold";
+      vEl.innerHTML = `<div class="v-head"><span>CROWDED LINE — FIX BEFORE BUYING</span><span>${info.flags.length} issue(s)</span></div><div class="v-body">You'll split your payout with too many strangers if these drop:</div>`;
       info.flags.forEach(f => {
-        const li = document.createElement("li");
-        li.className = "bad";
-        li.textContent = "✗ " + f;
-        listEl.appendChild(li);
+        const li = document.createElement("li"); li.className = "bad"; li.textContent = "✗ " + f; listEl.appendChild(li);
       });
     }
   }
 
-  // === Copy helper ===
-  function copyLines(lines, btn) {
-    const txt = lines.map((l, i) => `G${i + 1}: ${l.join(" - ")}`).join("\n");
+  function copyLines(label, lines, btn) {
+    const txt = `Degenerate Lottery Generator — ${label}:\n` + lines.map((l, i) => `G${i + 1}: ${l.join(" - ")}`).join("\n");
     navigator.clipboard.writeText(txt).then(() => {
       const orig = btn.textContent;
       btn.textContent = "Copied!";
@@ -977,98 +963,49 @@
     });
   }
 
-  // === Wire Events ===
-  document.querySelectorAll(".tab").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
-    });
-  });
-
-  document.getElementById("oz-gen-btn").addEventListener("click", regenOz);
-  document.getElementById("oz-copy-btn").addEventListener("click", e => copyLines(ozLines, e.target));
-  document.getElementById("oz-games").addEventListener("change", regenOz);
-  document.getElementById("oz-jp").addEventListener("input", updateOzMetrics);
-  document.getElementById("oz-boost").addEventListener("change", updateOzMetrics);
-  document.querySelectorAll("[data-oz-g]").forEach(c => c.addEventListener("click", () => {
-    document.querySelectorAll("[data-oz-g]").forEach(x => x.classList.remove("active"));
-    c.classList.add("active");
-    document.getElementById("oz-games").value = c.dataset.ozG;
-    regenOz();
-  }));
-  document.querySelectorAll("[data-oz-jp]").forEach(c => c.addEventListener("click", () => {
-    document.querySelectorAll("[data-oz-jp]").forEach(x => x.classList.remove("active"));
-    c.classList.add("active");
-    document.getElementById("oz-jp").value = c.dataset.ozJp;
-    updateOzMetrics();
-  }));
-
-  document.getElementById("med-gen-btn").addEventListener("click", regenMed);
-  document.getElementById("med-copy-btn").addEventListener("click", e => copyLines(medLines, e.target));
-  document.getElementById("med-games").addEventListener("change", regenMed);
-  document.getElementById("med-promo").addEventListener("change", updateMedMetrics);
-  document.querySelectorAll("[data-med-g]").forEach(c => c.addEventListener("click", () => {
-    document.querySelectorAll("[data-med-g]").forEach(x => x.classList.remove("active"));
-    c.classList.add("active");
-    document.getElementById("med-games").value = c.dataset.medG;
-    regenMed();
-  }));
-
-  document.getElementById("lucky-type").addEventListener("change", updateLucky);
-  document.getElementById("lucky-jp").addEventListener("input", updateLucky);
-  document.getElementById("lucky-qty").addEventListener("input", updateLucky);
-  document.querySelectorAll("[data-ljp]").forEach(c => c.addEventListener("click", () => {
-    document.querySelectorAll("[data-ljp]").forEach(x => x.classList.remove("active"));
-    c.classList.add("active");
-    document.getElementById("lucky-jp").value = c.dataset.ljp;
-    updateLucky();
-  }));
-
-  document.getElementById("audit-game").addEventListener("change", () => updateAudit(false));
-  document.getElementById("audit-input").addEventListener("input", () => updateAudit(true));
-  document.getElementById("audit-clear").addEventListener("click", () => { auditSet.clear(); updateAudit(false); });
-
-  // === LIVE 14-DAY RADAR LOADER ===
-  const radarToggleBtn = document.getElementById("radar-toggle");
-  const radarDrawer = document.getElementById("radar-drawer");
-  radarToggleBtn.addEventListener("click", () => {
-    const open = radarDrawer.classList.toggle("open");
-    radarToggleBtn.innerHTML = open ? "Hide 14-Day Schedule &#9652;" : "View 14-Day Schedule &#9662;";
-  });
-
   function switchTab(tabKey) {
     document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabKey));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tabKey));
   }
+
+  // Explainer modal
+  const modal = document.getElementById("explainer-modal");
+  document.getElementById("open-explainer").addEventListener("click", () => modal.classList.add("open"));
+  document.getElementById("close-explainer").addEventListener("click", () => modal.classList.remove("open"));
+  document.getElementById("done-explainer").addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("open"); });
+
+  // Radar drawer
+  const radarToggleBtn = document.getElementById("radar-toggle");
+  const radarDrawer = document.getElementById("radar-drawer");
+  radarToggleBtn.addEventListener("click", () => {
+    const open = radarDrawer.classList.toggle("open");
+    radarToggleBtn.innerHTML = open ? "Hide 14 Days &#9652;" : "Next 14 Days &#9662;";
+  });
 
   async function loadRadar() {
     try {
       const resp = await fetch("radar.json?t=" + Math.floor(Date.now() / 300000));
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
-      const bar = document.getElementById("radar-bar");
-      const hasPlay = data.playable_count_14d > 0;
-      bar.classList.toggle("hot", hasPlay);
-      document.getElementById("radar-headline").textContent = "14-Day Live Radar: " + data.overall_verdict;
-
-      const oz = data.oz_next;
-      const medTxt = data.medley_status.active_promo_week
-        ? "Medley: ACTIVE PROMO WEEK!"
-        : `Medley: Normal week (last promo ${data.medley_status.last_detected_promo ? data.medley_status.last_detected_promo.draw_date : "n/a"})`;
-      document.getElementById("radar-summary").textContent =
-        `Next Oz Lotto: $${oz.jackpot_m}M (${oz.date}, #${oz.draw_number}) • ${medTxt} • Window: ${data.horizon_start} → ${data.horizon_end}`;
+      const isBuy = data.signal === "BUY";
+      const hero = document.getElementById("hero");
+      hero.classList.toggle("buy", isBuy);
+      document.getElementById("hero-call").textContent = isBuy ? "BUY" : "HOLD";
+      document.getElementById("hero-headline").textContent = isBuy
+        ? data.overall_verdict.replace(/^BUY\s*[—-]\s*/, "")
+        : data.wait_until.label + " (earliest $90M+ Oz Lotto)";
+      document.getElementById("hero-detail").textContent = data.wait_until.detail;
 
       const tbody = document.getElementById("radar-tbody");
       tbody.innerHTML = "";
       for (const ev of data.events_14d) {
         const tr = document.createElement("tr");
         tr.className = "clickable-row";
-        tr.title = "Click to load into generator";
-        const cls = ev.status === "PLAY" ? "play" : (ev.status === "WATCH" ? "watch" : "skip");
+        const cls = ev.status === "BUY" ? "buy" : (ev.status === "WATCH" ? "watch" : "hold");
         tr.innerHTML = `
-          <td style="white-space:nowrap;font-weight:700">${ev.date} (${ev.weekday})</td>
+          <td style="white-space:nowrap;font-weight:700">${ev.date_pretty || ev.date}</td>
           <td style="white-space:nowrap">${ev.game_label}</td>
           <td>#${ev.draw_number}</td>
           <td style="white-space:nowrap;font-weight:700">${ev.jackpot_text}</td>
@@ -1081,7 +1018,7 @@
             updateOzMetrics();
           } else if (ev.game === "medley") {
             switchTab("medley");
-            document.getElementById("med-promo").value = ev.status === "PLAY" ? "double" : "none";
+            document.getElementById("med-promo").value = ev.status === "BUY" ? "double" : "none";
             updateMedMetrics();
           }
         });
@@ -1089,27 +1026,68 @@
       }
 
       document.getElementById("radar-lucky-note").innerHTML =
-        `Lucky Lotteries (Window A): <a href="${data.lucky_lotteries_note.url}" target="_blank" rel="noopener">Check The Lott live</a> — play ONLY if Mega ≥ $37M or Super ≥ $29.5M.`;
-      document.getElementById("radar-updated").textContent =
-        `Auto-refreshed every 6h from official Lotterywest API • Last sync: ${data.generated_at_utc}`;
+        `Lucky Lotteries (non-WA): <a href="${data.lucky_lotteries_note.url}" target="_blank" rel="noopener">Check The Lott</a> — BUY only at $37M+ Mega / $29.5M+ Super.`;
+      document.getElementById("radar-updated").textContent = `Updated every 6h • Last check: ${data.generated_at_utc}`;
 
-      // Auto-open drawer if there is a PLAY signal active!
-      if (hasPlay) {
+      if (isBuy) {
         radarDrawer.classList.add("open");
-        radarToggleBtn.innerHTML = "Hide 14-Day Schedule &#9652;";
+        radarToggleBtn.innerHTML = "Hide 14 Days &#9652;";
+      }
+
+      // Sync generator controls to live upcoming draws so HOLD/BUY matches top-to-bottom!
+      if (data.oz_next && data.oz_next.jackpot_m) {
+        const liveJp = Math.min(150, Math.max(4, Math.round(data.oz_next.jackpot_m)));
+        document.getElementById("oz-jp").value = liveJp;
+        document.querySelectorAll("[data-oz-jp]").forEach(x => x.classList.toggle("active", Number(x.dataset.ozJp) === liveJp));
+        updateOzMetrics();
+      }
+      if (data.medley_status) {
+        document.getElementById("med-promo").value = data.medley_status.active_promo_week ? "double" : "none";
+        updateMedMetrics();
       }
     } catch (err) {
-      document.getElementById("radar-headline").textContent = "14-Day Live Radar: Open via hosted URL to auto-sync live draws";
-      document.getElementById("radar-summary").textContent = "Run `python3 src/radar_check.py` locally or open https://junglej1m.github.io/lott-app/";
+      document.getElementById("hero-headline").textContent = "Open via hosted link for live HOLD / BUY radar";
+      document.getElementById("hero-detail").textContent = "https://junglej1m.github.io/lott-app/ auto-checks draws every 6 hours.";
     }
   }
 
-  // Initial render
-  regenOz();
-  regenMed();
-  updateLucky();
-  updateAudit(false);
-  loadRadar();
+  document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  document.getElementById("oz-gen-btn").addEventListener("click", regenOz);
+  document.getElementById("oz-copy-btn").addEventListener("click", e => copyLines("Oz Lotto", ozLines, e.target));
+  document.getElementById("oz-games").addEventListener("change", regenOz);
+  document.getElementById("oz-jp").addEventListener("input", updateOzMetrics);
+  document.getElementById("oz-boost").addEventListener("change", updateOzMetrics);
+  document.querySelectorAll("[data-oz-g]").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll("[data-oz-g]").forEach(x => x.classList.remove("active"));
+    c.classList.add("active"); document.getElementById("oz-games").value = c.dataset.ozG; regenOz();
+  }));
+  document.querySelectorAll("[data-oz-jp]").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll("[data-oz-jp]").forEach(x => x.classList.remove("active"));
+    c.classList.add("active"); document.getElementById("oz-jp").value = c.dataset.ozJp; updateOzMetrics();
+  }));
+
+  document.getElementById("med-gen-btn").addEventListener("click", regenMed);
+  document.getElementById("med-copy-btn").addEventListener("click", e => copyLines("Millionaire Medley", medLines, e.target));
+  document.getElementById("med-games").addEventListener("change", regenMed);
+  document.getElementById("med-promo").addEventListener("change", updateMedMetrics);
+  document.querySelectorAll("[data-med-g]").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll("[data-med-g]").forEach(x => x.classList.remove("active"));
+    c.classList.add("active"); document.getElementById("med-games").value = c.dataset.medG; regenMed();
+  }));
+
+  document.getElementById("lucky-type").addEventListener("change", updateLucky);
+  document.getElementById("lucky-jp").addEventListener("input", updateLucky);
+  document.getElementById("lucky-qty").addEventListener("input", updateLucky);
+  document.querySelectorAll("[data-ljp]").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll("[data-ljp]").forEach(x => x.classList.remove("active"));
+    c.classList.add("active"); document.getElementById("lucky-jp").value = c.dataset.ljp; updateLucky();
+  }));
+
+  document.getElementById("audit-game").addEventListener("change", () => updateAudit(false));
+  document.getElementById("audit-input").addEventListener("input", () => updateAudit(true));
+  document.getElementById("audit-clear").addEventListener("click", () => { auditSet.clear(); updateAudit(false); });
+
+  regenOz(); regenMed(); updateLucky(); updateAudit(false); loadRadar();
 })();
 </script>
 </body>

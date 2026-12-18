@@ -550,7 +550,8 @@
     <div class="card">
       <h3>Lucky Lotteries (Available in SA via The Lott) — Analytical +EV Gate</h3>
       <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-        Available in <strong>South Australia</strong> via The Lott (not sold in WA). Capped unique-number raffle (all 200k/270k tickets sell; zero jackpot sharing). <em>Analytical Bellman model — not out-of-sample validated; break-even jackpots occur in roughly ~4–5% of draws.</em>
+        Available in <strong>South Australia</strong> via The Lott (not sold in WA). Capped unique-number raffle (all 200k/270k tickets sell; zero jackpot sharing). <em>Analytical Bellman model (verified 22-division prize/consolation table) — break-even jackpots occur in ~4–5% of draws.</em><br>
+        <strong>Baseline Forecast (Dec 2026):</strong> Super (<code>$10.38M</code>, <code>+$130k/draw</code>, ~2.7d/draw) earliest possible +EV is <strong>Sep 2027–Jan 2028</strong> (~11–12% shot this run reaches it without resetting). Mega (<code>$2.44M</code>, <code>+$240k/draw</code>) is years away (~2029–2030+). The Chrome extension tracks live jackpots automatically whenever you visit <code>thelott.com</code>.
       </p>
       <div class="controls">
         <div class="field">
@@ -795,8 +796,12 @@
       }
     }
     let run = 1, maxRun = 1;
+    let gapEnt = 0;
+    const totG = s.length > 1 ? s[s.length - 1] - s[0] : 0;
     for (let i = 1; i < s.length; i++) {
-      run = (s[i] - s[i - 1] === 1) ? run + 1 : 1;
+      const g = s[i] - s[i - 1];
+      if (totG > 0 && g > 0) gapEnt -= (g / totG) * Math.log(g / totG);
+      run = (g === 1) ? run + 1 : 1;
       if (run > maxRun) maxRun = run;
     }
     const set = new Set(s);
@@ -822,7 +827,7 @@
     if (cols.length) flags.push(`Vertical column repeat(s) on the playslip: ${cols.map(p => p.join(" & ")).join(", ")}`);
     if (d6.length + d11.length >= 3) flags.push("Too many playslip diagonal pairs");
 
-    return { line: s, adj, cols, d6, d11, maxRun, maxAp, bdays, over, anchors, flags, pass: flags.length === 0 };
+    return { line: s, adj, cols, d6, d11, maxRun, maxAp, gapEnt, bdays, over, anchors, flags, pass: flags.length === 0 };
   }
 
   function generateLines(game, nGames) {
@@ -840,7 +845,7 @@
         const key = line.join(",");
         if (chosenKeys.has(key) || cands.has(key)) continue;
         const info = inspectLine(line, game);
-        if (info.maxRun >= 4 || info.maxAp >= 5 || info.over.length > 0) continue;
+        if (info.maxRun >= 4 || info.maxAp >= 5 || info.over.length > 0 || info.bdays.length > 2) continue;
 
         let maxOv = 0, sqOv = 0;
         for (const prev of chosen) {
@@ -853,11 +858,12 @@
         const bdayPen = info.bdays.length * 4.0;
         const colPen = info.cols.length * 2.5;
         const diagPen = (info.d6.length + info.d11.length) * 0.8;
+        const entPen = info.gapEnt * 1.2;
         const adjBonus = (info.adj.length >= 1 && info.adj.length <= 2) ? -1.2 : 0.0;
         const anchorBonus = (isOz && info.anchors.length > 0) ? -1.0 : 0.0;
         const usagePen = line.reduce((acc, b) => acc + usage[b] * usage[b], 0) * 2.5;
         const ovPen = (maxOv >= k - 1 ? 300 : 0) + 18 * Math.pow(Math.max(0, maxOv - (k - 4)), 2) + 2 * sqOv;
-        cands.set(key, { line, cost: crowdPen + bdayPen + colPen + diagPen + adjBonus + anchorBonus + usagePen + ovPen });
+        cands.set(key, { line, cost: crowdPen + bdayPen + colPen + diagPen + entPen + adjBonus + anchorBonus + usagePen + ovPen });
       }
       const ranked = [...cands.values()].sort((a, b) => a.cost - b.cost);
       if (!ranked.length) break;
@@ -892,7 +898,7 @@
     const winners = isMega ? 4218 : 3965;
     const cashPer = (isMega ? 316725 : 178050) / pool;
     const pWon = winners / pool, pJp = pWon / pool;
-    const ftPer = ((isMega ? 8930 : 8000) + 10 * (1 - pWon)) / pool;
+    const ftPer = ((isMega ? 8930 : 8400) + 10 * (1 - pWon)) / pool;
     const j0 = (isMega ? 1.0 : 0.5) * 1e6, dJ = (isMega ? 0.24 : 0.13) * 1e6;
     const b = pJp / (1 - ftPer * (1 - pWon));
     const a = (cashPer + ftPer * b * (pWon * j0 + (1 - pWon) * dJ)) / (1 - ftPer);

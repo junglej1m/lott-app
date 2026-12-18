@@ -60,10 +60,16 @@
     return c.slice(0, k);
   }
   function lineStats(s) {
-    let adj = 0, cols = 0, diag = 0, run = 1, maxRun = 1, maxAp = 2;
+    let adj = 0, cols = 0, diag = 0, run = 1, maxRun = 1, maxAp = 2, gapEnt = 0;
     const set = new Set(s);
+    const totG = s.length > 1 ? s[s.length - 1] - s[0] : 0;
     for (let i = 0; i < s.length; i++) {
-      if (i > 0) { run = (s[i] - s[i - 1] === 1) ? run + 1 : 1; if (run > maxRun) maxRun = run; }
+      if (i > 0) {
+        const g = s[i] - s[i - 1];
+        if (totG > 0 && g > 0) gapEnt -= (g / totG) * Math.log(g / totG);
+        run = (g === 1) ? run + 1 : 1;
+        if (run > maxRun) maxRun = run;
+      }
       for (let j = i + 1; j < s.length; j++) {
         const d = s[j] - s[i];
         if (d === 1) adj++;
@@ -77,7 +83,7 @@
     const bdays = s.filter(b => b <= 31).length;
     const over = s.filter(b => OVERCROWDED.has(b)).length;
     const anchor = s.some(b => b === 46 || b === 47);
-    return { adj, cols, diag, maxRun, maxAp, bdays, over, anchor };
+    return { adj, cols, diag, maxRun, maxAp, gapEnt, bdays, over, anchor };
   }
   function generateLines(gameKey, nGames) {
     const isOz = gameKey === "oz";
@@ -93,7 +99,7 @@
         const key = line.join(",");
         if (chosenKeys.has(key) || cands.has(key)) continue;
         const st = lineStats(line);
-        if (st.maxRun >= 4 || st.maxAp >= 5 || st.over > 0) continue;
+        if (st.maxRun >= 4 || st.maxAp >= 5 || st.over > 0 || st.bdays > 2) continue;
         let maxOv = 0, sqOv = 0;
         for (const prev of chosen) {
           let ov = 0;
@@ -103,7 +109,7 @@
         }
         const cost =
           line.reduce((a, b) => a + weights[b], 0) * 16.0 +
-          st.bdays * 4.0 + st.cols * 2.5 + st.diag * 0.8 +
+          st.bdays * 4.0 + st.cols * 2.5 + st.diag * 0.8 + st.gapEnt * 1.2 +
           (st.adj >= 1 && st.adj <= 2 ? -1.2 : 0) +
           (isOz && st.anchor ? -1.0 : 0) +
           line.reduce((a, b) => a + usage[b] * usage[b], 0) * 2.5 +
@@ -238,16 +244,60 @@
     setStatus("Filled Game 1! Switch to next game & click again.");
   }
 
-  // === Cached live radar state ===
+  // === Cached live radar + live Lucky Lotteries SA state ===
   let radarData = null;
+  let luckyData = null;
   fetch("https://junglej1m.github.io/lott-app/radar.json")
     .then(r => r.ok ? r.json() : null)
     .then(d => { radarData = d; applyRadarBadge(); })
     .catch(() => {});
 
+  if (location.hostname.includes("thelott.com")) {
+    fetch("https://data.api.thelott.com/sales/vmax/web/data/lotto/opendraws", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ CompanyId: "SALotteries", MaxDrawCount: 20, OptionalProductFilter: ["LuckyLotteries2", "LuckyLotteries5"] }),
+    })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d || !d.Draws) return;
+        const sup = d.Draws.find(x => x.ProductId === "LuckyLotteries2" && x.Div1Amount > 500000) || d.Draws.find(x => x.ProductId === "LuckyLotteries2");
+        const meg = d.Draws.find(x => x.ProductId === "LuckyLotteries5" && x.Div1Amount > 1000000) || d.Draws.find(x => x.ProductId === "LuckyLotteries5");
+        luckyData = { superJp: sup ? sup.Div1Amount : null, megaJp: meg ? meg.Div1Amount : null };
+        applyLuckyStrip();
+      })
+      .catch(() => {});
+  }
+
   let activeGameId = null;
   let hostEl = null;
   let shadowRoot = null;
+
+  function applyLuckyStrip() {
+    if (!shadowRoot || !luckyData) return;
+    const el = shadowRoot.getElementById("lucky-strip");
+    if (!el) return;
+    const fmt = (jp, be, step, dpd) => {
+      if (!jp) return "—";
+      const m = (jp / 1e6).toFixed(2);
+      if (jp >= be) return `$${m}M BUY (+EV!)`;
+      const left = Math.ceil((be - jp) / step);
+      const dt = new Date(Date.now() + left * dpd * 86400000);
+      const mo = dt.toLocaleString("en-AU", { month: "short", year: "2-digit" });
+      return `$${m}M (~${left} draws, ≥${mo})`;
+    };
+    const isBuy = (luckyData.superJp >= 28850000) || (luckyData.megaJp >= 36620000);
+    el.style.display = "block";
+    el.className = "lucky" + (isBuy ? " buy" : "");
+    el.innerHTML =
+      `<strong>Lucky +EV Radar (SA):</strong><br>` +
+      `Super ($2.30): ${fmt(luckyData.superJp, 28850000, 130001, 2.5)}<br>` +
+      `Mega ($5.70): ${fmt(luckyData.megaJp, 36620000, 240001, 7.8)}`;
+    if (isBuy) {
+      const sigEl = shadowRoot.getElementById("sig");
+      if (sigEl) { sigEl.textContent = "BUY (+EV)"; sigEl.className = "sig buy"; }
+    }
+  }
 
   function applyRadarBadge() {
     if (!shadowRoot || !radarData) return;
@@ -319,6 +369,12 @@
           color: #cbd5e1; display: none; white-space: pre;
         }
         .lines.show { display: block; }
+        .lucky {
+          background: #0b1120; border: 1px solid #1e293b; border-radius: 8px;
+          padding: 6px 8px; font-size: 10.5px; color: #94a3b8; line-height: 1.4; display: none;
+        }
+        .lucky strong { color: #cbd5e1; }
+        .lucky.buy { border-color: #10b981; background: rgba(16,185,129,0.14); color: #6ee7b7; }
         .foot { font-size: 10px; color: #64748b; }
       </style>
       <div class="box">
@@ -332,6 +388,7 @@
           <button class="btn-go" id="go">&#127922; Generate &amp; Fill Playslip</button>
           <div class="status" id="status"></div>
           <div class="lines" id="lines"></div>
+          <div class="lucky" id="lucky-strip"></div>
           <div class="row2">
             <button class="btn-sm" id="paste" title="Paste lines copied from WhatsApp or Radar app">&#128229; Paste &amp; Fill</button>
             <button class="btn-sm" id="copy" disabled>&#128203; Copy Mates</button>
@@ -425,6 +482,7 @@
     });
 
     applyRadarBadge();
+    applyLuckyStrip();
   }
 
   function syncRoute() {

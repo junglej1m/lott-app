@@ -395,11 +395,11 @@
         <div class="controls">
           <div class="field">
             <label for="oz-games">Games</label>
-            <input id="oz-games" type="number" min="1" max="20" value="4" style="width:82px">
+            <input id="oz-games" type="number" min="1" max="20" value="7" style="width:82px">
             <div class="presets">
-              <button class="chip active" data-oz-g="4">4g ($6.00 SA)</button>
-              <button class="chip" data-oz-g="8">8g ($12.00 SA)</button>
-              <button class="chip" data-oz-g="12">12g ($18.00 SA)</button>
+              <button class="chip" data-oz-g="4">4g ($5.85 SA)</button>
+              <button class="chip" data-oz-g="6">6g ($8.75 SA)</button>
+              <button class="chip active" data-oz-g="7">7g ($10.20 SA ★)</button>
             </div>
           </div>
           <div class="field">
@@ -415,8 +415,8 @@
           <div class="field">
             <label for="oz-market">Market</label>
             <select id="oz-market">
-              <option value="sa" selected>SA — The Lott ($1.50/g)</option>
-              <option value="wa">WA via Brother ($1.45/g)</option>
+              <option value="sa" selected>SA — The Lott ($1.457–$1.50/g)</option>
+              <option value="wa">WA via Brother ($1.450/g)</option>
             </select>
           </div>
         </div>
@@ -475,26 +475,26 @@
         <h3>Weekday Windfall (SA) / Millionaire Medley (WA)</h3>
         <div class="controls">
           <div class="field">
-            <label for="med-games">Games (Min 4 SA / 3 WA)</label>
-            <input id="med-games" type="number" min="3" max="18" value="4" style="width:86px">
+            <label for="med-games">Games (6g = cheapest SA!)</label>
+            <input id="med-games" type="number" min="3" max="18" value="6" style="width:86px">
             <div class="presets">
-              <button class="chip active" data-med-g="4">4g ($2.70 SA)</button>
-              <button class="chip" data-med-g="6">6g ($4.00 WA)</button>
-              <button class="chip" data-med-g="8">8g ($5.40 SA)</button>
+              <button class="chip" data-med-g="4">4g ($2.70 SA)</button>
+              <button class="chip active" data-med-g="6">6g ($4.00 SA ★)</button>
+              <button class="chip" data-med-g="12">12g (2×6g $8.00)</button>
             </div>
           </div>
           <div class="field">
             <label for="med-promo">Week Type</label>
             <select id="med-promo">
               <option value="none">Normal Week — HOLD (~54%)</option>
-              <option value="promo" selected>Promo Week — Optional (~82% median)</option>
+              <option value="promo" selected>Promo Week — Optional (~83% median)</option>
             </select>
           </div>
           <div class="field">
             <label for="med-market">Market</label>
             <select id="med-market">
-              <option value="sa" selected>SA — The Lott ($0.675/g, min 4g)</option>
-              <option value="wa">WA via Brother ($0.667/g, 3g splits)</option>
+              <option value="sa" selected>SA — The Lott (6g=$4.00 / $0.667/g)</option>
+              <option value="wa">WA via Brother (3g=$2.00 / $0.667/g)</option>
             </select>
           </div>
         </div>
@@ -642,27 +642,35 @@
 <div id="autofill-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="af-title">
   <div class="modal">
     <div class="modal-head">
-      <h2 id="af-title">&#9889; Desktop Playslip Autofill (Lotterywest &amp; The Lott)</h2>
+      <h2 id="af-title">&#9889; Seamless Playslip Autofill (The Lott SA &amp; Lotterywest WA)</h2>
       <button id="close-autofill" class="modal-close" type="button" aria-label="Close">&times;</button>
     </div>
-    <p style="font-size:0.83rem; color:#cbd5e1; margin-bottom:12px;">
-      Browsers block one site from clicking inside another logged-in tab, so drag this <strong>one-click bookmarklet</strong> to your desktop bookmarks bar. It fills only the number grid while you're already logged in — <strong>never touches login or checkout</strong> (you always review &amp; buy yourself).
-    </p>
 
-    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px;">
-      <a id="bookmarklet-link" class="bookmarklet-drag" href="#">&#9889; Degenerate Autofill</a>
-      <button id="copy-bookmarklet" class="btn-secondary" type="button">Copy Bookmarklet Code</button>
-      <span style="font-size:0.76rem; color:var(--muted);">Drag the amber button onto your Chrome / Edge / Firefox / Safari bookmarks bar (Ctrl+Shift+B to show bar).</span>
+    <div class="exp-box" style="border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.07); margin-bottom:14px;">
+      <h4>Option 1 (Recommended): 1-Click Chrome Extension — Zero Copy/Paste</h4>
+      <p style="margin-bottom:8px;">
+        Adds a sleek floating <strong>&#9889; Degenerate Autofill</strong> widget directly onto your logged-in <code>thelott.com</code> (Oz Lotto, Weekday Windfall, Sat X Lotto) and <code>play.lotterywest.wa.gov.au</code> playslips. One click switches to <em>Create your own</em>, picks the cheapest SA ticket size (<code>7g $10.20</code> Oz / <code>6g $4.00</code> Windfall), clears old numbers, and fills every row — <strong>never touches login or Add to Cart</strong>.
+      </p>
+      <ol class="steps-list" style="margin:6px 0 8px 18px;">
+        <li>Open <code>chrome://extensions</code> in Chrome / Edge / Brave and toggle <strong>Developer mode</strong> (top right).</li>
+        <li>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder from this repo (<code>/home/james/dev/lott/extension</code>).</li>
+        <li>Visit any playslip on <strong>The Lott</strong> — click <strong>&#127922; Generate &amp; Fill Playslip</strong> (or <strong>&#128229; Paste &amp; Fill</strong> for group-chat lines). Done in 1 second!</li>
+      </ol>
     </div>
 
-    <ol class="steps-list">
-      <li>Click <strong>Copy for Group Chat</strong> on your Oz Lotto or Millionaire Medley lines here.</li>
-      <li>Open your already-logged-in playslip on <strong>Lotterywest</strong> (<code>play.lotterywest.wa.gov.au</code>) or <strong>The Lott</strong> (<code>thelott.com</code>) and switch to <strong>Marked / Pick Your Own Numbers</strong> (standard games, not QuickPick).</li>
-      <li>Click <strong>&#9889; Degenerate Autofill</strong> on your bookmarks bar. It reads your copied lines and clicks the matching numbers across every visible game grid (or fills game-by-game if only one grid is shown at a time — just switch to the next game and click again!).</li>
-    </ol>
+    <div class="exp-box" style="margin-bottom:12px;">
+      <h4 style="color:#fbbf24;">Option 2 (No Extension): 1-Click Desktop Bookmarklet</h4>
+      <p style="margin-bottom:10px;">
+        Don't want to install an extension? Drag this bookmarklet to your bookmarks bar (<code>Ctrl+Shift+B</code>). Copy lines here first, then click the bookmarklet on <code>thelott.com</code> — it auto-opens <em>Create your own</em>, sets your game count, clears old numbers, and fills every row automatically.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <a id="bookmarklet-link" class="bookmarklet-drag" href="#">&#9889; Degenerate Autofill</a>
+        <button id="copy-bookmarklet" class="btn-secondary" type="button">Copy Bookmarklet Code</button>
+      </div>
+    </div>
 
     <p style="font-size:0.76rem; color:var(--muted); margin-bottom:14px;">
-      <strong>Phone tip:</strong> Mobile browsers don't support bookmarks-bar drag — use the <strong>&#10003; check-off circles</strong> next to each generated line while tapping them in, or save your favourite set once inside the Lotterywest / The Lott app.
+      <strong>Phone tip:</strong> Mobile browsers don't support extensions or bookmarklet drag — use the <strong>&#10003; check-off circles</strong> next to each generated line while tapping them in.
     </p>
 
     <div style="display:flex; justify-content:flex-end;">
@@ -696,7 +704,7 @@
       </div>
       <div class="exp-box">
         <h4>4. SA vs WA (via brother) pricing &amp; traps</h4>
-        <p><strong>SA (The Lott):</strong> Oz Lotto $1.50/g, Weekday Windfall $2.70/4g ($0.675/g), Sat X Lotto $3.85/4g, Powerball $3.15/2g, Set for Life $11.00. <strong>WA via brother:</strong> saves ~1–3% via 4g Oz ($5.80) &amp; 3g Medley ($2.00) splits. Skip QuickPicks, Systems, Powerball, and $1.65 resellers.</p>
+        <p><strong>SA (The Lott — live verified):</strong> Oz Lotto <strong>7g $10.20 ($1.457/g)</strong>, Weekday Windfall <strong>6g $4.00 ($0.667/g — ties WA!)</strong>, Sat X Lotto 6g $5.75, Powerball 8g $12.60, Set for Life $11.00. Avoid SA rounding traps (e.g. 7g Windfall $4.75 = $0.679/g) and skip QuickPicks, Systems, Powerball, and $1.65 resellers.</p>
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -729,6 +737,8 @@
       promo: { smart: 83.2, p10: 73.4, p90: 92.6, qp: 76.3, bday: 55.6 },
     },
   };
+  const OZ_SA_TABLE = {1:1.50,2:2.95,3:4.40,4:5.85,5:7.30,6:8.75,7:10.20,8:11.70,9:13.15,10:14.60,11:16.05,12:17.50,13:19.00,14:20.45};
+  const MED_SA_TABLE = {4:2.70,5:3.35,6:4.00,7:4.75,8:5.40,9:6.05,10:6.80,11:7.45,12:8.10,13:8.80,14:9.45,15:10.10,16:10.80,17:11.45};
   const MED_WA_TABLE = {3:2.00,4:2.70,5:3.35,6:4.05,7:4.70,8:5.40,9:6.05,10:6.70,12:8.05,15:10.05,20:13.45};
 
   function randInt(max) {
@@ -752,20 +762,24 @@
     const scaled = val * 20, fl = Math.floor(scaled), frac = scaled - fl;
     return (Math.abs(frac - 0.5) < 1e-9 ? (fl % 2 === 0 ? fl : fl + 1) : Math.round(scaled)) / 20;
   }
+  function ozSaPrice(n) { return OZ_SA_TABLE[n] ?? +(n * 1.46).toFixed(2); }
   function ozWaPrice(n) { return +(n * 1.30 + roundHalfEven5c(n * 1.30 * 0.12)).toFixed(2); }
   function ozWaSplit(n) {
     const q = Math.floor(n / 4), r = n % 4;
     const tickets = Array(q).fill(4);
     if (r > 0) tickets.push(r);
     const cost = +tickets.reduce((a, t) => a + ozWaPrice(t), 0).toFixed(2);
-    return { tickets, cost, perGame: cost / n, lott: +(n * 1.50).toFixed(2), reseller: +(n * 1.65).toFixed(2) };
+    const lott = ozSaPrice(n);
+    return { tickets, cost, perGame: cost / n, lott, saPerGame: lott / n, reseller: +(n * 1.65).toFixed(2) };
   }
+  function medSaPrice(n) { return MED_SA_TABLE[n] ?? +(n * 0.672).toFixed(2); }
   function medWaPrice(n) { return MED_WA_TABLE[n] ?? +roundHalfEven5c(n * 0.60 * 1.12).toFixed(2); }
   function medWaSplit(n) {
     const q = Math.floor(n / 3), r = n % 3;
     const tickets = r === 0 ? Array(q).fill(3) : (r === 1 ? [...Array(q - 1).fill(3), 4] : [...Array(q - 1).fill(3), 5]);
     const cost = +tickets.reduce((a, t) => a + medWaPrice(t), 0).toFixed(2);
-    return { tickets, cost, perGame: cost / n, lott: +(n * 0.675).toFixed(2) };
+    const lott = n >= 4 ? medSaPrice(n) : +(n * 0.675).toFixed(2);
+    return { tickets, cost, perGame: cost / n, lott, saPerGame: lott / n };
   }
 
   function inspectLine(line, game) {
@@ -942,7 +956,7 @@
     document.getElementById("oz-jp-lbl").textContent = `$${jp}M`;
 
     const sp = ozWaSplit(n);
-    const price = market === "wa" ? sp.perGame : 1.50;
+    const price = market === "wa" ? sp.perGame : sp.saPerGame;
     const rtpS67 = ozEv(jp, 0.67) / price * 100;
     const rtpS50 = ozEv(jp, 0.50) / price * 100;
     const rtpNoSurge = ozEv(jp, 1.00) / price * 100;
@@ -951,11 +965,11 @@
     document.getElementById("oz-kpi-rtp").textContent = `${rtpS50.toFixed(1)}–${rtpS67.toFixed(1)}%`;
     document.getElementById("oz-kpi-qp").textContent = `QP: ${rtpQp.toFixed(1)}% • No-surge: ${rtpNoSurge.toFixed(1)}%`;
     document.getElementById("oz-kpi-cost").textContent = `$${sp.lott.toFixed(2)}`;
-    document.getElementById("oz-kpi-split").textContent = `SA The Lott ($1.50/g)`;
+    document.getElementById("oz-kpi-split").textContent = `SA The Lott ($${sp.saPerGame.toFixed(3)}/g — 7g $10.20 cheapest)`;
     document.getElementById("oz-kpi-alt").textContent = `$${sp.cost.toFixed(2)} / $${sp.reseller.toFixed(2)}`;
 
     const vEl = document.getElementById("oz-verdict");
-    const mktLbl = market === "wa" ? "WA $1.45/g" : "SA $1.50/g";
+    const mktLbl = market === "wa" ? `WA $${sp.perGame.toFixed(3)}/g` : `SA $${sp.saPerGame.toFixed(3)}/g`;
     if (0.5 * (rtpS50 + rtpS67) > 100) {
       vEl.className = "verdict buy";
       vEl.innerHTML = `<div class="v-head"><span>BUY (+EV CENTRAL)</span><span>$${jp}M (${mktLbl})</span></div><div class="v-body">Central surge-adjusted return exceeds 100% (~${rtpS50.toFixed(1)}–${rtpS67.toFixed(1)}%).</div>`;
@@ -980,17 +994,25 @@
     const promo = document.getElementById("med-promo").value === "none" ? "none" : "promo";
     const market = document.getElementById("med-market").value;
     const sp = medWaSplit(n);
-    const sc = MED_SCENARIOS[market][promo];
+    const baseWa = MED_SCENARIOS.wa[promo];
+    const scale = market === "wa" ? (0.666667 / sp.perGame) : (0.666667 / sp.saPerGame);
+    const sc = {
+      smart: baseWa.smart * scale,
+      p10: baseWa.p10 * scale,
+      p90: baseWa.p90 * scale,
+      qp: baseWa.qp * scale,
+      bday: baseWa.bday * scale,
+    };
 
     document.getElementById("med-kpi-rtp").textContent = promo === "promo"
       ? `${sc.smart.toFixed(1)}% (${sc.p10.toFixed(0)}–${sc.p90.toFixed(0)}%)`
       : `${sc.smart.toFixed(1)}%`;
     document.getElementById("med-kpi-qp").textContent = `QP: ${sc.qp.toFixed(1)}% • Birthdays: ${sc.bday.toFixed(1)}%`;
     document.getElementById("med-kpi-cost").textContent = `$${sp.lott.toFixed(2)}`;
-    document.getElementById("med-kpi-split").textContent = `SA $0.675/g • WA via brother: $${sp.cost.toFixed(2)} [${sp.tickets.join(",")}]`;
+    document.getElementById("med-kpi-split").textContent = `SA $${sp.saPerGame.toFixed(3)}/g (6g $4.00 cheapest!) • WA: $${sp.cost.toFixed(2)}`;
 
     const vEl = document.getElementById("med-verdict");
-    const mktLbl = market === "wa" ? "WA $0.667/g" : "SA $0.675/g";
+    const mktLbl = market === "wa" ? `WA $${sp.perGame.toFixed(3)}/g` : `SA $${sp.saPerGame.toFixed(3)}/g`;
     if (promo === "promo") {
       vEl.className = "verdict rec";
       vEl.innerHTML = `<div class="v-head"><span>LEAST-BAD / OPTIONAL (NOT +EV)</span><span>${sc.smart.toFixed(1)}% median (${mktLbl})</span></div><div class="v-body">Across 66 promo draws, smart 32–45 lines return ${sc.smart.toFixed(1)}% median (10th–90th pct: ${sc.p10.toFixed(1)}%–${sc.p90.toFixed(1)}%). Still negative EV on average.</div>`;
@@ -1153,6 +1175,43 @@
         return;
       }
 
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      if (host.includes("thelott.com")) {
+        if (!document.querySelector(".number-grid button")) {
+          const cyo = [...document.querySelectorAll("button,a,[role=tab],li,div,span")].find(e =>
+            /^Create your own$/i.test((e.innerText || "").trim()) && e.children.length <= 2 && e.getBoundingClientRect().width > 0
+          );
+          if (cyo) {
+            cyo.click();
+            for (let w = 0; w < 25; w++) { await sleep(150); if (document.querySelector(".number-grid button")) break; }
+          }
+        }
+        const gameSel = [...document.querySelectorAll("select")].find(s => [...s.options].some(o => /^\d+\s+Games?\s*-\s*\$/i.test(o.text.trim())));
+        if (gameSel) {
+          const opt = [...gameSel.options].find(o => new RegExp("^" + lines.length + "\\s+Games?\\s*-", "i").test(o.text.trim()));
+          if (opt && gameSel.value !== opt.value) {
+            gameSel.value = opt.value;
+            gameSel.dispatchEvent(new Event("input", { bubbles: true }));
+            gameSel.dispatchEvent(new Event("change", { bubbles: true }));
+            for (let w = 0; w < 20; w++) { await sleep(120); if (document.querySelectorAll(".content .number-grid").length >= lines.length) break; }
+          }
+        }
+        const clr = [...document.querySelectorAll("button.clear, button")].find(b => /^Clear all$/i.test((b.innerText || "").trim()) && b.getBoundingClientRect().width > 0);
+        if (clr) { clr.click(); await sleep(220); }
+        let filled = 0;
+        for (let i = 0; i < lines.length; i++) {
+          const col = [...document.querySelectorAll(".content .game-column")].find(el => (el.innerText || "").trim() === String(i + 1));
+          const row = col ? col.closest(".content") : document.querySelectorAll(".content")[i];
+          if (!row) continue;
+          const map = new Map();
+          row.querySelectorAll(".number-grid button").forEach(b => { const t = (b.innerText || "").trim(); if (/^\d+$/.test(t)) map.set(Number(t), b); });
+          for (const n of lines[i]) { const b = map.get(n); if (b && !b.classList.contains("selected")) { b.click(); await sleep(20); } }
+          if ([...map.values()].filter(b => b.classList.contains("selected")).length === lines[i].length) filled++;
+        }
+        toast(`Degenerate Autofill: Filled ${filled}/${lines.length} games on The Lott! Review & click Add to Cart manually.`, filled === lines.length);
+        return;
+      }
+
       function isVisible(el) {
         const r = el.getBoundingClientRect();
         if (r.width < 12 || r.height < 12) return false;
@@ -1195,7 +1254,6 @@
         const inp = el.tagName === "LABEL" && el.htmlFor ? document.getElementById(el.htmlFor) : el.querySelector("input[type=checkbox]");
         return !!(inp && inp.checked);
       }
-      const sleep = ms => new Promise(r => setTimeout(r, ms));
       async function fillGrid(grid, line) {
         const want = new Set(line);
         for (const [num, el] of grid.map.entries()) {

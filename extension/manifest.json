@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Degenerate Lottery Autofill (SA & WA)",
+  "version": "1.1.0",
+  "description": "One-click anti-crowded number generator & playslip filler for The Lott (SA) and Lotterywest (WA). Never touches login or checkout.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.thelott.com/*",
+        "https://play.lotterywest.wa.gov.au/games/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": [
+    "https://junglej1m.github.io/lott-app/*"
+  ]
+}

@@ -1,0 +1,31 @@
+name: Refresh Live 14-Day Lottery Radar
+
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch official Lotterywest upcoming draws & detect promos
+        run: python3 scripts/update_radar.py --out radar.json
+      - name: Commit updated radar.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet radar.json; then
+            git add radar.json
+            git commit -m "Auto-update live 14-day lottery radar"
+            git push
+          else
+            echo "No changes to radar.json"
+          fi

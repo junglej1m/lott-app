@@ -47,6 +47,47 @@
   }
   .btn-pdf:hover { border-color: var(--emerald); color: #fff; }
 
+  /* Live 14-day radar banner */
+  .radar-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 15px; margin-bottom: 16px;
+  }
+  .radar-bar.hot { border-color: rgba(16, 185, 129, 0.65); background: linear-gradient(135deg, rgba(16,185,129,0.14), var(--surface)); }
+  .radar-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .radar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .radar-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--red);
+    box-shadow: 0 0 8px rgba(244,63,94,0.7); flex-shrink: 0;
+  }
+  .radar-bar.hot .radar-dot { background: var(--emerald); box-shadow: 0 0 10px rgba(16,185,129,0.85); }
+  .radar-title { font-weight: 800; font-size: 0.9rem; color: #fff; }
+  .radar-sub { font-size: 0.78rem; color: var(--muted); }
+  .radar-drawer { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; display: none; }
+  .radar-drawer.open { display: block; }
+  .radar-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .radar-table th {
+    text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border);
+  }
+  .radar-table td { padding: 7px 8px; border-bottom: 1px solid rgba(36,51,82,0.55); vertical-align: middle; }
+  .radar-table tr:last-child td { border-bottom: none; }
+  .radar-table tr.clickable-row { cursor: pointer; }
+  .radar-table tr.clickable-row:hover { background: rgba(56,189,248,0.06); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 800;
+  }
+  .badge.play  { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
+  .badge.watch { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+  .badge.skip  { background: var(--red-bg); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
+  .radar-foot {
+    margin-top: 10px; font-size: 0.76rem; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  }
+  .radar-foot a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  .radar-foot a:hover { text-decoration: underline; }
+
   /* Tabs */
   .tabs {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px;
@@ -228,6 +269,40 @@
       </a>
     </div>
   </header>
+
+  <section id="radar-bar" class="radar-bar">
+    <div class="radar-top">
+      <div class="radar-left">
+        <span class="radar-dot" aria-hidden="true"></span>
+        <div>
+          <div class="radar-title" id="radar-headline">Loading Live 14-Day Game Plan #2 Radar...</div>
+          <div class="radar-sub" id="radar-summary">Checking official Lotterywest upcoming Oz Lotto &amp; Millionaire Medley schedule</div>
+        </div>
+      </div>
+      <button id="radar-toggle" class="btn-secondary" type="button">View 14-Day Schedule &#9662;</button>
+    </div>
+    <div id="radar-drawer" class="radar-drawer">
+      <div style="overflow-x:auto;">
+        <table class="radar-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Game</th>
+              <th>Draw</th>
+              <th>Jackpot / Event</th>
+              <th>Signal</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody id="radar-tbody"></tbody>
+        </table>
+      </div>
+      <div class="radar-foot">
+        <span id="radar-lucky-note"></span>
+        <span id="radar-updated"></span>
+      </div>
+    </div>
+  </section>
 
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="oz">
@@ -955,11 +1030,86 @@
   document.getElementById("audit-input").addEventListener("input", () => updateAudit(true));
   document.getElementById("audit-clear").addEventListener("click", () => { auditSet.clear(); updateAudit(false); });
 
+  // === LIVE 14-DAY RADAR LOADER ===
+  const radarToggleBtn = document.getElementById("radar-toggle");
+  const radarDrawer = document.getElementById("radar-drawer");
+  radarToggleBtn.addEventListener("click", () => {
+    const open = radarDrawer.classList.toggle("open");
+    radarToggleBtn.innerHTML = open ? "Hide 14-Day Schedule &#9652;" : "View 14-Day Schedule &#9662;";
+  });
+
+  function switchTab(tabKey) {
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabKey));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tabKey));
+  }
+
+  async function loadRadar() {
+    try {
+      const resp = await fetch("radar.json?t=" + Math.floor(Date.now() / 300000));
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const bar = document.getElementById("radar-bar");
+      const hasPlay = data.playable_count_14d > 0;
+      bar.classList.toggle("hot", hasPlay);
+      document.getElementById("radar-headline").textContent = "14-Day Live Radar: " + data.overall_verdict;
+
+      const oz = data.oz_next;
+      const medTxt = data.medley_status.active_promo_week
+        ? "Medley: ACTIVE PROMO WEEK!"
+        : `Medley: Normal week (last promo ${data.medley_status.last_detected_promo ? data.medley_status.last_detected_promo.draw_date : "n/a"})`;
+      document.getElementById("radar-summary").textContent =
+        `Next Oz Lotto: $${oz.jackpot_m}M (${oz.date}, #${oz.draw_number}) • ${medTxt} • Window: ${data.horizon_start} → ${data.horizon_end}`;
+
+      const tbody = document.getElementById("radar-tbody");
+      tbody.innerHTML = "";
+      for (const ev of data.events_14d) {
+        const tr = document.createElement("tr");
+        tr.className = "clickable-row";
+        tr.title = "Click to load into generator";
+        const cls = ev.status === "PLAY" ? "play" : (ev.status === "WATCH" ? "watch" : "skip");
+        tr.innerHTML = `
+          <td style="white-space:nowrap;font-weight:700">${ev.date} (${ev.weekday})</td>
+          <td style="white-space:nowrap">${ev.game_label}</td>
+          <td>#${ev.draw_number}</td>
+          <td style="white-space:nowrap;font-weight:700">${ev.jackpot_text}</td>
+          <td><span class="badge ${cls}">${ev.status}</span></td>
+          <td style="color:var(--muted)">${ev.reason}</td>`;
+        tr.addEventListener("click", () => {
+          if (ev.game === "oz") {
+            switchTab("oz");
+            document.getElementById("oz-jp").value = Math.min(150, Math.max(4, ev.jackpot_m));
+            updateOzMetrics();
+          } else if (ev.game === "medley") {
+            switchTab("medley");
+            document.getElementById("med-promo").value = ev.status === "PLAY" ? "double" : "none";
+            updateMedMetrics();
+          }
+        });
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("radar-lucky-note").innerHTML =
+        `Lucky Lotteries (Window A): <a href="${data.lucky_lotteries_note.url}" target="_blank" rel="noopener">Check The Lott live</a> — play ONLY if Mega ≥ $37M or Super ≥ $29.5M.`;
+      document.getElementById("radar-updated").textContent =
+        `Auto-refreshed every 6h from official Lotterywest API • Last sync: ${data.generated_at_utc}`;
+
+      // Auto-open drawer if there is a PLAY signal active!
+      if (hasPlay) {
+        radarDrawer.classList.add("open");
+        radarToggleBtn.innerHTML = "Hide 14-Day Schedule &#9652;";
+      }
+    } catch (err) {
+      document.getElementById("radar-headline").textContent = "14-Day Live Radar: Open via hosted URL to auto-sync live draws";
+      document.getElementById("radar-summary").textContent = "Run `python3 src/radar_check.py` locally or open https://junglej1m.github.io/lott-app/";
+    }
+  }
+
   // Initial render
   regenOz();
   regenMed();
   updateLucky();
   updateAudit(false);
+  loadRadar();
 })();
 </script>
 </body>

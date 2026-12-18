@@ -57,6 +57,10 @@
     border-color: rgba(16, 185, 129, 0.65);
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), var(--surface));
   }
+  .hero.optional {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), var(--surface));
+  }
   .hero-top {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
@@ -68,6 +72,9 @@
   }
   .hero.buy .call-pill {
     background: var(--green); color: #042f2e; box-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
+  }
+  .hero.optional .call-pill {
+    background: var(--blue); color: #082f49; box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
   }
   .hero-text h2 { font-size: 1.08rem; font-weight: 800; color: #fff; }
   .hero-text p { font-size: 0.83rem; color: #cbd5e1; margin-top: 2px; max-width: 680px; }
@@ -87,6 +94,7 @@
     display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 0.7rem; font-weight: 800;
   }
   .badge.buy   { background: var(--green-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
+  .badge.opt   { background: var(--blue-bg); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
   .badge.watch { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
   .badge.hold  { background: var(--red-bg); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
   .radar-foot {
@@ -363,11 +371,11 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="oz">
       <span class="t-title">Oz Lotto</span>
-      <span class="t-sub">BUY at $90M+ or $73M+ Boost</span>
+      <span class="t-sub">Least-bad at $90M+ (not +EV)</span>
     </button>
     <button class="tab" data-tab="medley">
-      <span class="t-title">Millionaire Medley</span>
-      <span class="t-sub">BUY on Promo Weeks only</span>
+      <span class="t-title">Weekday Windfall / Medley</span>
+      <span class="t-sub">Promo weeks ~82% median (not +EV)</span>
     </button>
     <button class="tab" data-tab="lucky">
       <span class="t-title">Lucky Lotteries</span>
@@ -389,9 +397,9 @@
             <label for="oz-games">Games</label>
             <input id="oz-games" type="number" min="1" max="20" value="4" style="width:82px">
             <div class="presets">
-              <button class="chip active" data-oz-g="4">4g ($5.80)</button>
-              <button class="chip" data-oz-g="8">8g ($11.60)</button>
-              <button class="chip" data-oz-g="12">12g ($17.40)</button>
+              <button class="chip active" data-oz-g="4">4g ($6.00 SA)</button>
+              <button class="chip" data-oz-g="8">8g ($12.00 SA)</button>
+              <button class="chip" data-oz-g="12">12g ($18.00 SA)</button>
             </div>
           </div>
           <div class="field">
@@ -399,15 +407,18 @@
             <input id="oz-jp" type="range" min="4" max="150" step="1" value="95">
             <div class="presets">
               <button class="chip" data-oz-jp="20">$20M</button>
-              <button class="chip" data-oz-jp="75">$75M</button>
+              <button class="chip" data-oz-jp="70">$70M</button>
               <button class="chip active" data-oz-jp="95">$95M</button>
               <button class="chip" data-oz-jp="100">$100M</button>
             </div>
           </div>
-          <label class="toggle-wrap">
-            <input id="oz-boost" type="checkbox">
-            <span>+30% Prize Boost</span>
-          </label>
+          <div class="field">
+            <label for="oz-market">Market</label>
+            <select id="oz-market">
+              <option value="sa" selected>SA — The Lott ($1.50/g)</option>
+              <option value="wa">WA via Brother ($1.45/g)</option>
+            </select>
+          </div>
         </div>
 
         <div id="oz-verdict" class="verdict"></div>
@@ -419,12 +430,12 @@
             <div class="k-sub" id="oz-kpi-qp">QuickPick: —</div>
           </div>
           <div class="kpi">
-            <div class="k-lbl">Cheapest WA Ticket</div>
+            <div class="k-lbl">SA Cost (The Lott)</div>
             <div class="k-val" id="oz-kpi-cost">—</div>
             <div class="k-sub" id="oz-kpi-split">—</div>
           </div>
           <div class="kpi">
-            <div class="k-lbl">The Lott / Reseller</div>
+            <div class="k-lbl">WA via Brother / Reseller</div>
             <div class="k-val" id="oz-kpi-alt">—</div>
             <div class="k-sub">Never pay $1.65/g</div>
           </div>
@@ -438,8 +449,8 @@
         <div id="oz-lines" class="lines-list"></div>
         <div class="play-links">
           <span>Play logged in:</span>
-          <a class="btn-link" href="https://play.lotterywest.wa.gov.au/games/oz-lotto" target="_blank" rel="noopener">Lotterywest (WA) &#8599;</a>
-          <a class="btn-link" href="https://www.thelott.com/oz-lotto/play" target="_blank" rel="noopener">The Lott &#8599;</a>
+          <a class="btn-link" href="https://www.thelott.com/oz-lotto/play" target="_blank" rel="noopener">The Lott (SA) &#8599;</a>
+          <a class="btn-link" href="https://play.lotterywest.wa.gov.au/games/oz-lotto" target="_blank" rel="noopener">Lotterywest (WA via brother) &#8599;</a>
           <button class="btn-link" type="button" data-open-autofill style="cursor:pointer;color:#fbbf24;">&#9889; Desktop Autofill</button>
         </div>
       </div>
@@ -461,23 +472,29 @@
   <section id="panel-medley" class="panel">
     <div class="grid-2">
       <div class="card">
-        <h3>Millionaire Medley / Weekday Windfall</h3>
+        <h3>Weekday Windfall (SA) / Millionaire Medley (WA)</h3>
         <div class="controls">
           <div class="field">
-            <label for="med-games">Games (Min 3)</label>
-            <input id="med-games" type="number" min="3" max="18" value="3" style="width:86px">
+            <label for="med-games">Games (Min 4 SA / 3 WA)</label>
+            <input id="med-games" type="number" min="3" max="18" value="4" style="width:86px">
             <div class="presets">
-              <button class="chip active" data-med-g="3">3g ($2.00)</button>
-              <button class="chip" data-med-g="6">6g ($4.00)</button>
-              <button class="chip" data-med-g="9">9g ($6.00)</button>
+              <button class="chip active" data-med-g="4">4g ($2.70 SA)</button>
+              <button class="chip" data-med-g="6">6g ($4.00 WA)</button>
+              <button class="chip" data-med-g="8">8g ($5.40 SA)</button>
             </div>
           </div>
           <div class="field">
             <label for="med-promo">Week Type</label>
             <select id="med-promo">
-              <option value="none">Normal Week — HOLD</option>
-              <option value="double" selected>Double Win Promo — BUY (~83%)</option>
-              <option value="cashcade">$1M Cashcade Promo — STRONG BUY (~99%)</option>
+              <option value="none">Normal Week — HOLD (~54%)</option>
+              <option value="promo" selected>Promo Week — Optional (~82% median)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="med-market">Market</label>
+            <select id="med-market">
+              <option value="sa" selected>SA — The Lott ($0.675/g, min 4g)</option>
+              <option value="wa">WA via Brother ($0.667/g, 3g splits)</option>
             </select>
           </div>
         </div>
@@ -486,19 +503,19 @@
 
         <div class="kpis">
           <div class="kpi">
-            <div class="k-lbl">Est. Return / $1</div>
+            <div class="k-lbl">Median Return (10th–90th)</div>
             <div class="k-val" id="med-kpi-rtp">—</div>
             <div class="k-sub" id="med-kpi-qp">—</div>
           </div>
           <div class="kpi">
-            <div class="k-lbl">Cheapest WA Ticket</div>
+            <div class="k-lbl">SA Cost (The Lott)</div>
             <div class="k-val" id="med-kpi-cost">—</div>
             <div class="k-sub" id="med-kpi-split">—</div>
           </div>
           <div class="kpi">
-            <div class="k-lbl">Monday Rule</div>
-            <div class="k-val">100% Wed</div>
-            <div class="k-sub">Monday promos repeat Wed &amp; Fri</div>
+            <div class="k-lbl">Promo Calendar</div>
+            <div class="k-val">~9 wks/yr</div>
+            <div class="k-sub">Check Upcoming Lotto Events / Mon draws</div>
           </div>
         </div>
 
@@ -510,8 +527,8 @@
         <div id="med-lines" class="lines-list"></div>
         <div class="play-links">
           <span>Play logged in:</span>
-          <a class="btn-link" href="https://play.lotterywest.wa.gov.au/games/millionaire-medley" target="_blank" rel="noopener">Lotterywest (WA) &#8599;</a>
-          <a class="btn-link" href="https://www.thelott.com/weekday-windfall/play" target="_blank" rel="noopener">The Lott &#8599;</a>
+          <a class="btn-link" href="https://www.thelott.com/weekday-windfall/play" target="_blank" rel="noopener">The Lott (SA) &#8599;</a>
+          <a class="btn-link" href="https://play.lotterywest.wa.gov.au/games/millionaire-medley" target="_blank" rel="noopener">Lotterywest (WA via brother) &#8599;</a>
           <button class="btn-link" type="button" data-open-autofill style="cursor:pointer;color:#fbbf24;">&#9889; Desktop Autofill</button>
         </div>
       </div>
@@ -531,16 +548,18 @@
   <!-- ==================== TAB 3: LUCKY LOTTERIES ==================== -->
   <section id="panel-lucky" class="panel">
     <div class="card">
-      <h3>Lucky Lotteries — HOLD / BUY Gate</h3>
+      <h3>Lucky Lotteries (Available in SA via The Lott) — Analytical +EV Gate</h3>
       <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-        No numbers to pick here — it's a capped raffle (unique sequential tickets, <strong>zero sharing</strong>). Sold via The Lott (not available in WA).
+        Available in <strong>South Australia</strong> via The Lott (not sold in WA). Capped unique-number raffle (all 200k/270k tickets sell; zero jackpot sharing). <em>Analytical Bellman model — not out-of-sample validated; break-even jackpots occur in roughly ~4–5% of draws.</em>
       </p>
       <div class="controls">
         <div class="field">
-          <label>Game</label>
+          <label>Game &amp; Ticket Price</label>
           <select id="lucky-type">
-            <option value="mega">Mega Jackpot ($5.70 • BUY at $37M+)</option>
-            <option value="super">Super Jackpot ($2.30 • BUY at $29.5M+)</option>
+            <option value="mega-570">Mega Jackpot @ $5.70 (200k cap • B/E ~$36.5M)</option>
+            <option value="mega-550">Mega Jackpot @ $5.50 (200k cap • B/E ~$34.7M)</option>
+            <option value="super-230">Super Jackpot @ $2.30 (270k cap • B/E ~$28.8M)</option>
+            <option value="super-220">Super Jackpot @ $2.20 (270k cap • B/E ~$27.1M)</option>
           </select>
         </div>
         <div class="field">
@@ -614,8 +633,8 @@
   </section>
 
   <footer>
-    <span>Still a lottery — Div 1 odds are 1 in 9.5M to 62.9M. Only toss in beer money you're happy to burn.</span>
-    <span>Fresh crypto-random lines in your browser • Zero tracking</span>
+    <span><strong>Gamble Responsibly (18+):</strong> Lotteries are negative EV on nearly every draw (Div 1 odds 1 in 9.5M–62.9M). Only spend recreational money you can afford to lose. Free confidential support: <strong>National Gambling Helpline 1800 858 858</strong> • <a href="https://www.gamblinghelponline.org.au/" target="_blank" rel="noopener" style="color:var(--blue);">gamblinghelponline.org.au</a></span>
+    <span>SA primary (The Lott) + WA via brother • Crypto RNG in browser</span>
   </footer>
 </div>
 
@@ -665,19 +684,19 @@
     <div class="exp-grid">
       <div class="exp-box">
         <h4>1. Why we HOLD ~90% of the time</h4>
-        <p>Normal weekly draws return <strong>40–50¢ per $1</strong>. Waiting for <strong>$90M+ Oz Lotto</strong> (or $73M+ with a +30% Prize Boost), <strong>Medley Promo Weeks</strong> (~9 weeks/yr), or <strong>$37M+ Lucky Lotteries</strong> lifts expected return to <strong>83%–125%+</strong>.</p>
+        <p>Normal weekly draws return <strong>38–50¢ per $1</strong>. Waiting for <strong>$90M–$100M Oz Lotto</strong> (~89–91% SA / ~92–94% WA via brother — least-bad, still not +EV), <strong>Medley Promo Weeks</strong> (~79–83% median), or <strong>high-jackpot Lucky Lotteries</strong> avoids the worst house-edge burn.</p>
       </div>
       <div class="exp-box">
         <h4>2. Why 32–47 (plus 46 &amp; 47)</h4>
         <p>Every prize pool is split between winners. Millions of people play birthdays (<code>1–31</code>) and old saved sets that stop at <code>45</code> (Oz Lotto added 46 &amp; 47 in 2022). High numbers win just as often — you just keep more of the pool.</p>
       </div>
       <div class="exp-box">
-        <h4>3. Why pairs like 38–39 are GOOD</h4>
-        <p>People avoid adjacent numbers because they "don't look random", so lines with 1–2 pairs have <strong>4–14% fewer co-winners</strong>. Meanwhile, people click straight down vertical columns (like <code>34 &amp; 44</code>) — so this tool blocks all vertical columns automatically.</p>
+        <h4>3. Soft geometry tie-breakers &amp; self-crowding</h4>
+        <p>Lines with 1–2 pairs (like <code>38–39</code>) tend to split less while vertical columns (<code>34 &amp; 44</code>) split slightly more. We use those as <strong>soft tie-breakers</strong> over a widened 20-ball pool (77,520 combos) so mates using this app don't crowd each other's exact lines.</p>
       </div>
       <div class="exp-box">
-        <h4>4. Skip the sucker traps</h4>
-        <p>In WA, buy <strong>4-game Oz splits ($5.80)</strong> and <strong>3-game Medley tickets ($2.00)</strong> to dodge rounding up. Never touch <strong>QuickPicks</strong>, <strong>Systems</strong>, <strong>Powerball</strong> (even $200M only returns ~67%), or <strong>$1.65 resellers</strong>.</p>
+        <h4>4. SA vs WA (via brother) pricing &amp; traps</h4>
+        <p><strong>SA (The Lott):</strong> Oz Lotto $1.50/g, Weekday Windfall $2.70/4g ($0.675/g), Sat X Lotto $3.85/4g, Powerball $3.15/2g, Set for Life $11.00. <strong>WA via brother:</strong> saves ~1–3% via 4g Oz ($5.80) &amp; 3g Medley ($2.00) splits. Skip QuickPicks, Systems, Powerball, and $1.65 resellers.</p>
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -690,19 +709,25 @@
 <script>
 (() => {
   const OVERCROWDED = new Set([1, 3, 5, 7, 8, 9, 11, 12, 13, 19, 21, 27]);
-  const OZ_WEIGHTS = {32:0.966,33:0.993,34:0.97,35:0.99,36:0.945,37:0.969,38:0.947,39:0.933,40:0.944,41:0.932,42:0.962,43:0.945,44:0.941,45:0.978,46:0.831,47:0.836};
-  const MED_WEIGHTS = {32:0.852,33:0.89,34:0.844,35:0.89,36:0.86,37:0.812,38:0.82,39:0.78,40:0.868,41:0.788,42:0.836,43:0.804,44:0.796,45:0.828};
+  const OZ_WEIGHTS = {16:0.985,26:0.992,28:0.995,30:0.998,32:0.966,33:0.993,34:0.97,35:0.99,36:0.945,37:0.969,38:0.947,39:0.933,40:0.944,41:0.932,42:0.962,43:0.945,44:0.941,45:0.978,46:0.831,47:0.836};
+  const MED_WEIGHTS = {30:0.93,31:0.94,32:0.852,33:0.89,34:0.844,35:0.89,36:0.86,37:0.812,38:0.82,39:0.78,40:0.868,41:0.788,42:0.836,43:0.804,44:0.796,45:0.828};
   const OZ_COEFS = [8.10073, 0.47694, 0.00411];
   const OZ_PROBS = {
     1: 1.5900400147880083e-8, 2: 3.3390840310548173e-7, 3: 4.118203638300941e-6,
     4: 3.806555795402492e-5, 5: 0.00022238299646825082, 6: 0.005498358371136932, 7: 0.014104847461180724
   };
   const OZ_ALPHAS = {1:0.400, 2:0.022, 3:0.026, 4:0.020, 5:0.016, 6:0.198, 7:0.318};
+  const OZ_VALIDATED_GAMMA = {1:0.740, 2:0.951, 3:0.814, 4:0.808, 5:0.831, 6:0.864, 7:0.893};
   const OZ_DRAW_POOL = 1.30 * 0.55;
   const MED_SCENARIOS = {
-    none:     { smart: 54.4, qp: 50.5, bday: 39.1 },
-    double:   { smart: 83.2, qp: 76.3, bday: 55.6 },
-    cashcade: { smart: 99.1, qp: 90.5, bday: 64.8 },
+    sa: {
+      none:  { smart: 53.7, p10: 53.7, p90: 53.7, qp: 49.9, bday: 38.6 },
+      promo: { smart: 82.2, p10: 72.5, p90: 91.5, qp: 75.4, bday: 54.9 },
+    },
+    wa: {
+      none:  { smart: 54.4, p10: 54.4, p90: 54.4, qp: 50.5, bday: 39.1 },
+      promo: { smart: 83.2, p10: 73.4, p90: 92.6, qp: 76.3, bday: 55.6 },
+    },
   };
   const MED_WA_TABLE = {3:2.00,4:2.70,5:3.35,6:4.05,7:4.70,8:5.40,9:6.05,10:6.70,12:8.05,15:10.05,20:13.45};
 
@@ -740,7 +765,7 @@
     const q = Math.floor(n / 3), r = n % 3;
     const tickets = r === 0 ? Array(q).fill(3) : (r === 1 ? [...Array(q - 1).fill(3), 4] : [...Array(q - 1).fill(3), 5]);
     const cost = +tickets.reduce((a, t) => a + medWaPrice(t), 0).toFixed(2);
-    return { tickets, cost, perGame: cost / n, lott: +(n * 0.70).toFixed(2) };
+    return { tickets, cost, perGame: cost / n, lott: +(n * 0.675).toFixed(2) };
   }
 
   function inspectLine(line, game) {
@@ -788,22 +813,20 @@
 
   function generateLines(game, nGames) {
     const isOz = game === "oz";
-    const k = isOz ? 7 : 6, maxBall = isOz ? 47 : 45;
+    const k = isOz ? 7 : 6;
     const weights = isOz ? OZ_WEIGHTS : MED_WEIGHTS;
-    const byDigit = {};
-    for (let b = 32; b <= maxBall; b++) (byDigit[b % 10] ||= []).push(b);
-    const digits = Object.keys(byDigit).map(Number);
+    const pool = Object.keys(weights).map(Number).sort((a, b) => a - b);
     const chosen = [], chosenKeys = new Set(), usage = {};
-    for (let b = 32; b <= maxBall; b++) usage[b] = 0;
+    for (const b of pool) usage[b] = 0;
 
     for (let g = 0; g < nGames; g++) {
       const cands = new Map();
-      for (let t = 0; t < 3000; t++) {
-        const line = sampleWithoutReplacement(digits, k).map(d => randChoice(byDigit[d])).sort((a, b) => a - b);
+      for (let t = 0; t < 2000; t++) {
+        const line = sampleWithoutReplacement(pool, k).sort((a, b) => a - b);
         const key = line.join(",");
         if (chosenKeys.has(key) || cands.has(key)) continue;
         const info = inspectLine(line, game);
-        if (!info.pass || info.adj.length > 2) continue;
+        if (info.maxRun >= 4 || info.maxAp >= 5 || info.over.length > 0) continue;
 
         let maxOv = 0, sqOv = 0;
         for (const prev of chosen) {
@@ -812,17 +835,21 @@
           if (ov > maxOv) maxOv = ov;
           sqOv += ov * ov;
         }
-        const nDiag = info.d6.length + info.d11.length;
-        const usagePen = line.reduce((acc, b) => acc + usage[b] * usage[b], 0) * 3.0;
-        const crowdPen = line.reduce((acc, b) => acc + weights[b], 0) * 18.0;
-        const ovPen = (maxOv >= k - 2 ? 500 : 0) + 25 * Math.pow(Math.max(0, maxOv - (k - 4)), 2) + 3 * sqOv;
-        cands.set(key, { line, cost: ovPen + usagePen + crowdPen + 10 * nDiag + (info.adj.length === 2 ? -1.5 : 0) });
+        const crowdPen = line.reduce((acc, b) => acc + weights[b], 0) * 16.0;
+        const bdayPen = info.bdays.length * 4.0;
+        const colPen = info.cols.length * 2.5;
+        const diagPen = (info.d6.length + info.d11.length) * 0.8;
+        const adjBonus = (info.adj.length >= 1 && info.adj.length <= 2) ? -1.2 : 0.0;
+        const anchorBonus = (isOz && info.anchors.length > 0) ? -1.0 : 0.0;
+        const usagePen = line.reduce((acc, b) => acc + usage[b] * usage[b], 0) * 2.5;
+        const ovPen = (maxOv >= k - 1 ? 300 : 0) + 18 * Math.pow(Math.max(0, maxOv - (k - 4)), 2) + 2 * sqOv;
+        cands.set(key, { line, cost: crowdPen + bdayPen + colPen + diagPen + adjBonus + anchorBonus + usagePen + ovPen });
       }
       const ranked = [...cands.values()].sort((a, b) => a.cost - b.cost);
       if (!ranked.length) break;
       const bestCost = ranked[0].cost;
-      let elite = ranked.slice(0, 25).filter(x => x.cost <= bestCost + 6.0);
-      if (elite.length < 5) elite = ranked.slice(0, Math.min(10, ranked.length));
+      let elite = ranked.slice(0, 150).filter(x => x.cost <= bestCost + 5.0);
+      if (elite.length < 20) elite = ranked.slice(0, Math.min(40, ranked.length));
       const picked = randChoice(elite).line;
       chosen.push(new Set(picked));
       chosenKeys.add(picked.join(","));
@@ -831,29 +858,34 @@
     return chosen.map(s => [...s].sort((a, b) => a - b));
   }
 
-  function ozEv(jackpotM, boostPct, qJp) {
+  function ozEv(jackpotM, surgeRetention) {
     const n = Math.max(7.5, OZ_COEFS[0] + OZ_COEFS[1] * jackpotM + OZ_COEFS[2] * jackpotM * jackpotM) * 1e6;
-    const boost = 1 + boostPct / 100;
-    const g = (qJp >= 1.0) ? 1.0 : (qJp + (1 - qJp) * 0.08);
-    const lam1 = g * n * OZ_PROBS[1];
+    const g1 = 1 - (1 - OZ_VALIDATED_GAMMA[1]) * surgeRetention;
+    const lam1 = g1 * n * OZ_PROBS[1];
     const ev1 = OZ_PROBS[1] * jackpotM * 1e6 * (1 - Math.exp(-lam1)) / lam1;
     let ev27 = 0;
-    for (let d = 2; d <= 7; d++) ev27 += OZ_ALPHAS[d] * OZ_DRAW_POOL / g * (1 - Math.exp(-g * n * OZ_PROBS[d]));
-    return ev1 + boost * ev27;
+    for (let d = 2; d <= 7; d++) {
+      const gd = 1 - (1 - OZ_VALIDATED_GAMMA[d]) * surgeRetention;
+      ev27 += OZ_ALPHAS[d] * OZ_DRAW_POOL / gd * (1 - Math.exp(-gd * n * OZ_PROBS[d]));
+    }
+    return ev1 + ev27;
   }
 
-  function luckyEv(type, jpM) {
-    if (type === "mega") {
-      const price = 5.70, pool = 200000, winners = 4218, cashPer = 316725 / pool;
-      const pWon = winners / pool, pJp = pWon / pool, ftPer = (8930 + 10 * (1 - pWon)) / pool;
-      const ev = (cashPer + jpM * 1e6 * pJp + ftPer * pWon * 1.77) / (1 - ftPer * (1 - pWon));
-      return { price, ev, rtp: ev / price * 100, odds: Math.round(1 / pJp), be: 36.7 };
-    } else {
-      const price = 2.30, pool = 270000, winners = 3965, cashPer = 177050 / pool;
-      const pWon = winners / pool, pJp = pWon / pool, ftPer = 8000 / pool;
-      const ev = (cashPer + jpM * 1e6 * pJp + ftPer * pWon * 0.72) / (1 - ftPer * (1 - pWon));
-      return { price, ev, rtp: ev / price * 100, odds: Math.round(1 / pJp), be: 29.1 };
-    }
+  function luckyEv(typeKey, jpM) {
+    const isMega = typeKey.startsWith("mega");
+    const price = typeKey.endsWith("550") ? 5.50 : (typeKey.endsWith("220") ? 2.20 : (isMega ? 5.70 : 2.30));
+    const pool = isMega ? 200000 : 270000;
+    const winners = isMega ? 4218 : 3965;
+    const cashPer = (isMega ? 316725 : 178050) / pool;
+    const pWon = winners / pool, pJp = pWon / pool;
+    const ftPer = ((isMega ? 8930 : 8000) + 10 * (1 - pWon)) / pool;
+    const j0 = (isMega ? 1.0 : 0.5) * 1e6, dJ = (isMega ? 0.24 : 0.13) * 1e6;
+    const b = pJp / (1 - ftPer * (1 - pWon));
+    const a = (cashPer + ftPer * b * (pWon * j0 + (1 - pWon) * dJ)) / (1 - ftPer);
+    const ev = a + b * jpM * 1e6;
+    const be = (price - a) / (b * 1e6);
+    const freqPct = Math.pow(1 - pWon, Math.max(0, (be - j0 / 1e6) / (dJ / 1e6))) * 100;
+    return { price, ev, rtp: ev / price * 100, odds: Math.round(1 / pJp), be, freqPct };
   }
 
   function renderSlip(el, maxBall, pickedSet, opts = {}) {
@@ -906,30 +938,33 @@
   function updateOzMetrics() {
     const n = Math.max(1, Math.min(20, parseInt(document.getElementById("oz-games").value, 10) || 4));
     const jp = parseFloat(document.getElementById("oz-jp").value) || 95;
-    const boost = document.getElementById("oz-boost").checked ? 30 : 0;
+    const market = document.getElementById("oz-market").value;
     document.getElementById("oz-jp-lbl").textContent = `$${jp}M`;
 
     const sp = ozWaSplit(n);
-    const rtp85 = ozEv(jp, boost, 0.85) / sp.perGame * 100;
-    const rtp90 = ozEv(jp, boost, 0.90) / sp.perGame * 100;
-    const rtpQp = ozEv(jp, boost, 1.00) / sp.perGame * 100;
+    const price = market === "wa" ? sp.perGame : 1.50;
+    const rtpS67 = ozEv(jp, 0.67) / price * 100;
+    const rtpS50 = ozEv(jp, 0.50) / price * 100;
+    const rtpNoSurge = ozEv(jp, 1.00) / price * 100;
+    const rtpQp = ozEv(jp, 0.00) / price * 100;
 
-    document.getElementById("oz-kpi-rtp").textContent = `${rtp90.toFixed(0)}–${rtp85.toFixed(0)}¢`;
-    document.getElementById("oz-kpi-qp").textContent = `QuickPick: ${rtpQp.toFixed(0)}¢`;
-    document.getElementById("oz-kpi-cost").textContent = `$${sp.cost.toFixed(2)}`;
-    document.getElementById("oz-kpi-split").textContent = `Split [${sp.tickets.join(", ")}] ($${sp.perGame.toFixed(2)}/g)`;
-    document.getElementById("oz-kpi-alt").textContent = `$${sp.lott.toFixed(2)} / $${sp.reseller.toFixed(2)}`;
+    document.getElementById("oz-kpi-rtp").textContent = `${rtpS50.toFixed(1)}–${rtpS67.toFixed(1)}%`;
+    document.getElementById("oz-kpi-qp").textContent = `QP: ${rtpQp.toFixed(1)}% • No-surge: ${rtpNoSurge.toFixed(1)}%`;
+    document.getElementById("oz-kpi-cost").textContent = `$${sp.lott.toFixed(2)}`;
+    document.getElementById("oz-kpi-split").textContent = `SA The Lott ($1.50/g)`;
+    document.getElementById("oz-kpi-alt").textContent = `$${sp.cost.toFixed(2)} / $${sp.reseller.toFixed(2)}`;
 
     const vEl = document.getElementById("oz-verdict");
-    if (rtp85 >= 99) {
+    const mktLbl = market === "wa" ? "WA $1.45/g" : "SA $1.50/g";
+    if (0.5 * (rtpS50 + rtpS67) > 100) {
       vEl.className = "verdict buy";
-      vEl.innerHTML = `<div class="v-head"><span>BUY — BEST OZ LOTTO SPOT</span><span>$${jp}M${boost ? " + 30% Boost" : ""}</span></div><div class="v-body">Break-even / +EV territory (~${rtp90.toFixed(0)}–${rtp85.toFixed(0)}¢ back per $1). Grab WA 4-game splits.</div>`;
+      vEl.innerHTML = `<div class="v-head"><span>BUY (+EV CENTRAL)</span><span>$${jp}M (${mktLbl})</span></div><div class="v-body">Central surge-adjusted return exceeds 100% (~${rtpS50.toFixed(1)}–${rtpS67.toFixed(1)}%).</div>`;
     } else if (jp >= 90) {
-      vEl.className = "verdict buy";
-      vEl.innerHTML = `<div class="v-head"><span>BUY — MEGA JACKPOT ZONE</span><span>$${jp}M</span></div><div class="v-body">~${rtp90.toFixed(0)}–${rtp85.toFixed(0)}¢ back per $1 (way better than normal ~40¢ weeks or $200M Powerball's ~67¢).</div>`;
+      vEl.className = "verdict rec";
+      vEl.innerHTML = `<div class="v-head"><span>LEAST-BAD / OPTIONAL (NOT +EV)</span><span>$${jp}M (${mktLbl})</span></div><div class="v-body">~${rtpS50.toFixed(1)}–${rtpS67.toFixed(1)}% back per $1 (better than ~38–40% normal weeks, still negative EV on average). Note: +30% Prize Boosts have only ever occurred on $8M draws.</div>`;
     } else {
       vEl.className = "verdict hold";
-      vEl.innerHTML = `<div class="v-head"><span>HOLD — TOO SMALL</span><span>$${jp}M${boost ? " + 30% Boost" : ""}</span></div><div class="v-body">Only ~${rtp90.toFixed(0)}–${rtp85.toFixed(0)}¢ back per $1. Wait for $90M+ (or $73M+ with a +30% Prize Boost).</div>`;
+      vEl.innerHTML = `<div class="v-head"><span>HOLD — TOO SMALL</span><span>$${jp}M (${mktLbl})</span></div><div class="v-body">Only ~${rtpS50.toFixed(1)}–${rtpS67.toFixed(1)}% back per $1. Wait for $90M+ if playing Oz Lotto recreationally.</div>`;
     }
   }
   function regenOz() {
@@ -941,26 +976,27 @@
 
   let medLines = [];
   function updateMedMetrics() {
-    const n = Math.max(3, Math.min(18, parseInt(document.getElementById("med-games").value, 10) || 3));
-    const promo = document.getElementById("med-promo").value;
+    const n = Math.max(3, Math.min(18, parseInt(document.getElementById("med-games").value, 10) || 4));
+    const promo = document.getElementById("med-promo").value === "none" ? "none" : "promo";
+    const market = document.getElementById("med-market").value;
     const sp = medWaSplit(n);
-    const sc = MED_SCENARIOS[promo];
+    const sc = MED_SCENARIOS[market][promo];
 
-    document.getElementById("med-kpi-rtp").textContent = `${sc.smart.toFixed(0)}¢`;
-    document.getElementById("med-kpi-qp").textContent = `QP: ${sc.qp.toFixed(0)}¢ • Birthdays: ${sc.bday.toFixed(0)}¢`;
-    document.getElementById("med-kpi-cost").textContent = `$${sp.cost.toFixed(2)}`;
-    document.getElementById("med-kpi-split").textContent = `Split [${sp.tickets.join(", ")}] ($${sp.perGame.toFixed(3)}/g)`;
+    document.getElementById("med-kpi-rtp").textContent = promo === "promo"
+      ? `${sc.smart.toFixed(1)}% (${sc.p10.toFixed(0)}–${sc.p90.toFixed(0)}%)`
+      : `${sc.smart.toFixed(1)}%`;
+    document.getElementById("med-kpi-qp").textContent = `QP: ${sc.qp.toFixed(1)}% • Birthdays: ${sc.bday.toFixed(1)}%`;
+    document.getElementById("med-kpi-cost").textContent = `$${sp.lott.toFixed(2)}`;
+    document.getElementById("med-kpi-split").textContent = `SA $0.675/g • WA via brother: $${sp.cost.toFixed(2)} [${sp.tickets.join(",")}]`;
 
     const vEl = document.getElementById("med-verdict");
-    if (promo === "cashcade") {
-      vEl.className = "verdict buy";
-      vEl.innerHTML = `<div class="v-head"><span>BUY — $1M CASHCADE WEEK</span><span>~99¢ back per $1</span></div><div class="v-body">Basically break-even on a $2 WA 3-game ticket. Play Mon, Wed &amp; Fri.</div>`;
-    } else if (promo === "double") {
-      vEl.className = "verdict buy";
-      vEl.innerHTML = `<div class="v-head"><span>BUY — PROMO WEEK</span><span>~83¢ back per $1</span></div><div class="v-body">Double Win Day week (~9 weeks/yr). Monday promos repeat Wed (100%) &amp; Fri (91%).</div>`;
+    const mktLbl = market === "wa" ? "WA $0.667/g" : "SA $0.675/g";
+    if (promo === "promo") {
+      vEl.className = "verdict rec";
+      vEl.innerHTML = `<div class="v-head"><span>LEAST-BAD / OPTIONAL (NOT +EV)</span><span>${sc.smart.toFixed(1)}% median (${mktLbl})</span></div><div class="v-body">Across 66 promo draws, smart 32–45 lines return ${sc.smart.toFixed(1)}% median (10th–90th pct: ${sc.p10.toFixed(1)}%–${sc.p90.toFixed(1)}%). Still negative EV on average.</div>`;
     } else {
       vEl.className = "verdict hold";
-      vEl.innerHTML = `<div class="v-head"><span>HOLD — NORMAL WEEK</span><span>~54¢ back per $1</span></div><div class="v-body">Skip normal weeks. Wait until Monday flashes a Double Win / Cashcade promo.</div>`;
+      vEl.innerHTML = `<div class="v-head"><span>HOLD — NORMAL WEEK</span><span>${sc.smart.toFixed(1)}% (${mktLbl})</span></div><div class="v-body">Skip normal weeks. Wait for an official Double Win Day / Cashcade promo week.</div>`;
     }
   }
   function regenMed() {
@@ -979,18 +1015,18 @@
     const cost = qty * r.price, evTot = qty * r.ev, diff = evTot - cost;
 
     document.getElementById("lucky-kpi-rtp").textContent = `${r.rtp.toFixed(1)}%`;
-    document.getElementById("lucky-kpi-be").textContent = `Break-even: $${r.be.toFixed(1)}M`;
+    document.getElementById("lucky-kpi-be").textContent = `Break-even: ~$${r.be.toFixed(1)}M (~${r.freqPct.toFixed(1)}% of draws)`;
     document.getElementById("lucky-kpi-ev").textContent = `$${evTot.toFixed(2)} vs $${cost.toFixed(2)}`;
     document.getElementById("lucky-kpi-diff").textContent = `${diff >= 0 ? "+" : "-"}$${Math.abs(diff).toFixed(2)} (${qty} × $${r.price.toFixed(2)})`;
     document.getElementById("lucky-kpi-odds").textContent = `1 in ${r.odds.toLocaleString()}`;
 
     const vEl = document.getElementById("lucky-verdict");
-    if (r.rtp >= 100) {
+    if (r.rtp > 100) {
       vEl.className = "verdict buy";
-      vEl.innerHTML = `<div class="v-head"><span>BUY — ACTUALLY +EV</span><span>${r.rtp.toFixed(1)}% return</span></div><div class="v-body">Above $${r.be.toFixed(1)}M break-even with zero jackpot sharing. Buy direct via The Lott (not available in WA).</div>`;
+      vEl.innerHTML = `<div class="v-head"><span>BUY — ANALYTICAL +EV</span><span>${r.rtp.toFixed(1)}% return</span></div><div class="v-body">Above ~$${r.be.toFixed(1)}M break-even at $${r.price.toFixed(2)} with zero jackpot sharing. Available in SA via The Lott (keep spend strictly capped — 1-in-${r.odds.toLocaleString()} jackpot odds).</div>`;
     } else {
       vEl.className = "verdict hold";
-      vEl.innerHTML = `<div class="v-head"><span>HOLD — WAIT FOR $${type === "mega" ? "37M+" : "29.5M+"}</span><span>${r.rtp.toFixed(1)}% return</span></div><div class="v-body">Too small right now. Don't buy Lucky Lotteries until it crosses break-even.</div>`;
+      vEl.innerHTML = `<div class="v-head"><span>HOLD — WAIT FOR $${Math.ceil(r.be * 2) / 2}M+</span><span>${r.rtp.toFixed(1)}% return</span></div><div class="v-body">Below ~$${r.be.toFixed(1)}M break-even at $${r.price.toFixed(2)}. Hold until it crosses break-even.</div>`;
     }
   }
 
@@ -1247,12 +1283,16 @@
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
       const isBuy = data.signal === "BUY";
+      const isOpt = data.signal === "OPTIONAL";
       const hero = document.getElementById("hero");
       hero.classList.toggle("buy", isBuy);
-      document.getElementById("hero-call").textContent = isBuy ? "BUY" : "HOLD";
+      hero.classList.toggle("optional", isOpt);
+      document.getElementById("hero-call").textContent = isBuy ? "BUY (+EV)" : (isOpt ? "OPTIONAL" : "HOLD");
       document.getElementById("hero-headline").textContent = isBuy
-        ? data.overall_verdict.replace(/^BUY\s*[—-]\s*/, "")
-        : data.wait_until.label + " (earliest $90M+ Oz Lotto)";
+        ? data.overall_verdict.replace(/^BUY[^—-]*[—-]\s*/, "")
+        : (isOpt
+          ? data.overall_verdict.replace(/^OPTIONAL[^—-]*[—-]\s*/, "") + " (least-bad, NOT +EV)"
+          : data.wait_until.label + " (earliest $90M+ Oz Lotto)");
       document.getElementById("hero-detail").textContent = data.wait_until.detail;
 
       const tbody = document.getElementById("radar-tbody");
@@ -1260,7 +1300,7 @@
       for (const ev of data.events_14d) {
         const tr = document.createElement("tr");
         tr.className = "clickable-row";
-        const cls = ev.status === "BUY" ? "buy" : (ev.status === "WATCH" ? "watch" : "hold");
+        const cls = ev.status === "BUY" ? "buy" : (ev.status === "OPTIONAL" ? "opt" : (ev.status === "WATCH" ? "watch" : "hold"));
         tr.innerHTML = `
           <td style="white-space:nowrap;font-weight:700">${ev.date_pretty || ev.date}</td>
           <td style="white-space:nowrap">${ev.game_label}</td>
@@ -1275,7 +1315,7 @@
             updateOzMetrics();
           } else if (ev.game === "medley") {
             switchTab("medley");
-            document.getElementById("med-promo").value = ev.status === "BUY" ? "double" : "none";
+            document.getElementById("med-promo").value = ev.status === "OPTIONAL" ? "promo" : "none";
             updateMedMetrics();
           }
         });
@@ -1283,10 +1323,10 @@
       }
 
       document.getElementById("radar-lucky-note").innerHTML =
-        `Lucky Lotteries (non-WA): <a href="${data.lucky_lotteries_note.url}" target="_blank" rel="noopener">Check The Lott</a> — BUY only at $37M+ Mega / $29.5M+ Super.`;
+        `Lucky Lotteries (available in SA!): <a href="${data.lucky_lotteries_note.url}" target="_blank" rel="noopener">Check The Lott</a> — only lottery that crosses +EV (Mega ≥ $37M @ $5.70 / $35M @ $5.50; Super ≥ $29M @ $2.30 / $27.5M @ $2.20).`;
       document.getElementById("radar-updated").textContent = `Updated every 6h • Last check: ${data.generated_at_utc}`;
 
-      if (isBuy) {
+      if (isBuy || isOpt) {
         radarDrawer.classList.add("open");
         radarToggleBtn.innerHTML = "Hide 14 Days &#9652;";
       }
@@ -1299,7 +1339,7 @@
         updateOzMetrics();
       }
       if (data.medley_status) {
-        document.getElementById("med-promo").value = data.medley_status.active_promo_week ? "double" : "none";
+        document.getElementById("med-promo").value = data.medley_status.active_promo_week ? "promo" : "none";
         updateMedMetrics();
       }
     } catch (err) {
@@ -1313,7 +1353,7 @@
   document.getElementById("oz-copy-btn").addEventListener("click", e => copyLines("Oz Lotto", ozLines, e.target));
   document.getElementById("oz-games").addEventListener("change", regenOz);
   document.getElementById("oz-jp").addEventListener("input", updateOzMetrics);
-  document.getElementById("oz-boost").addEventListener("change", updateOzMetrics);
+  document.getElementById("oz-market").addEventListener("change", updateOzMetrics);
   document.querySelectorAll("[data-oz-g]").forEach(c => c.addEventListener("click", () => {
     document.querySelectorAll("[data-oz-g]").forEach(x => x.classList.remove("active"));
     c.classList.add("active"); document.getElementById("oz-games").value = c.dataset.ozG; regenOz();
@@ -1327,6 +1367,7 @@
   document.getElementById("med-copy-btn").addEventListener("click", e => copyLines("Millionaire Medley", medLines, e.target));
   document.getElementById("med-games").addEventListener("change", regenMed);
   document.getElementById("med-promo").addEventListener("change", updateMedMetrics);
+  document.getElementById("med-market").addEventListener("change", updateMedMetrics);
   document.querySelectorAll("[data-med-g]").forEach(c => c.addEventListener("click", () => {
     document.querySelectorAll("[data-med-g]").forEach(x => x.classList.remove("active"));
     c.classList.add("active"); document.getElementById("med-games").value = c.dataset.medG; regenMed();

@@ -19,21 +19,22 @@ PDF_URL = "https://junglej1m.github.io/lott-app/GAME_PLAN_2_LOTTERY_CHEAT_SHEET.
 
 
 def build_alerts_from_radar(payload: dict, mention: str = "junglej1m") -> list:
-    playable = [e for e in payload.get("events_14d", []) if e.get("status") == "BUY"]
+    playable = [e for e in payload.get("events_14d", []) if e.get("status") in ("BUY", "OPTIONAL")]
     alerts = []
 
     for ev in playable:
         if ev.get("game") != "oz":
             continue
         key = f"oz-{ev['draw_number']}"
-        title = f"[BUY] Oz Lotto #{ev['draw_number']} ({ev['jackpot_text']}) — {ev['date_pretty']} [{key}]"
+        tag = "BUY (+EV)" if ev.get("status") == "BUY" else "OPTIONAL (LEAST-BAD)"
+        title = f"[{tag}] Oz Lotto #{ev['draw_number']} ({ev['jackpot_text']}) — {ev['date_pretty']} [{key}]"
         body = (
-            f"@{mention} — **BUY SIGNAL LIVE on Degenerate Lottery Generator!**\n\n"
+            f"@{mention} — **{tag} window on Degenerate Lottery Generator**\n\n"
             f"- **Game:** Oz Lotto (`#{ev['draw_number']}`, **{ev['date_pretty']}**)\n"
             f"- **Jackpot:** **{ev['jackpot_text']}**\n"
             f"- **Why:** {ev['reason']}\n\n"
-            f"**Roll fresh numbers for the group chat:** {APP_URL}\n"
-            f"*(Buy WA 4-game splits at `$5.80 = $1.45/g`, standard marked games, never QuickPicks or `$1.65` resellers.)*\n\n"
+            f"**Roll fresh numbers:** {APP_URL}\n"
+            f"*(SA The Lott `$1.50/g` or WA via brother 4-game splits `$5.80 = $1.45/g`. Standard marked games only; still negative EV on average — gamble responsibly, Gambling Help 1800 858 858.)*\n\n"
             f"1-page cheat sheet: {PDF_URL}\n"
         )
         alerts.append({"key": key, "title": title, "body": body})
@@ -49,13 +50,13 @@ def build_alerts_from_radar(payload: dict, mention: str = "junglej1m") -> list:
 
     for wk_key, evs in sorted(med_by_week.items()):
         draws_str = ", ".join(f"{e['date_pretty']} (#{e['draw_number']})" for e in evs)
-        title = f"[BUY] Millionaire Medley Promo Week ({len(evs)} draw(s)) [{wk_key}]"
+        title = f"[OPTIONAL (LEAST-BAD)] Weekday Windfall / Medley Promo Week ({len(evs)} draw(s)) [{wk_key}]"
         body = (
-            f"@{mention} — **BUY SIGNAL: Millionaire Medley Promo Week is LIVE!**\n\n"
+            f"@{mention} — **OPTIONAL (LEAST-BAD, NOT +EV): Weekday Windfall / Medley Promo Week**\n\n"
             f"- **Draws:** {draws_str}\n"
             f"- **Why:** {evs[0]['reason']}\n\n"
-            f"**Roll fresh `32–45` numbers for the group chat:** {APP_URL}\n"
-            f"*(Buy WA multiples of 3 games = `$2.00` per 3 games.)*\n\n"
+            f"**Roll fresh `32–45` numbers:** {APP_URL}\n"
+            f"*(SA The Lott `$2.70` min 4 games = `$0.675/g`; WA via brother multiples of 3 games = `$2.00 = $0.667/g`. Still negative EV on average — Gambling Help 1800 858 858.)*\n\n"
             f"1-page cheat sheet: {PDF_URL}\n"
         )
         alerts.append({"key": wk_key, "title": title, "body": body})
@@ -82,13 +83,19 @@ def github_api_request(method: str, path: str, token: str, body: dict = None):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def existing_issue_keys(repo: str, token: str) -> set:
-    issues = github_api_request("GET", f"/repos/{repo}/issues?state=all&per_page=100", token)
+def existing_issue_keys(repo: str, token: str, max_pages: int = 10) -> set:
+    """Paginate through all repo issues (open + closed) so duplicates are never missed past 100 issues."""
     keys = set()
-    for iss in issues:
-        title = iss.get("title", "")
-        if "[" in title and "]" in title:
-            keys.add(title.rsplit("[", 1)[-1].rstrip("]"))
+    for page in range(1, max_pages + 1):
+        issues = github_api_request("GET", f"/repos/{repo}/issues?state=all&per_page=100&page={page}", token)
+        if not issues:
+            break
+        for iss in issues:
+            title = iss.get("title", "")
+            if "[" in title and "]" in title:
+                keys.add(title.rsplit("[", 1)[-1].rstrip("]"))
+        if len(issues) < 100:
+            break
     return keys
 
 

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-18T06:25:56Z",
+  "generated_at_utc": "2026-12-18T07:37:07Z",
   "horizon_start": "2026-12-18",
   "horizon_end": "2027-01-01",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -10,7 +10,7 @@
     "date": "2027-01-26",
     "date_pretty": "Tue 26 Jan 2027",
     "label": "Wait until Tue 26 Jan 2027",
-    "detail": "Nothing worth buying in the next 14 days. Oz Lotto is only $20M (Tue 22 Dec), so the earliest it can roll to $90M+ is Tue 26 Jan 2027 (unless a surprise Monday Medley promo week drops sooner).",
+    "detail": "Nothing worth playing in the next 14 days. Oz Lotto is only $20M (Tue 22 Dec), so the earliest it can roll to $90M+ (least-bad recreational zone, still not +EV) is Tue 26 Jan 2027 (unless a Weekday Windfall promo week or SA Lucky Lotteries $35M\u2013$37M+ jackpot occurs sooner).",
     "outside_14d": true,
     "earliest_oz_buy": {
       "date": "2027-01-26",
@@ -81,9 +81,11 @@
     ]
   },
   "lucky_lotteries_note": {
-    "mega_breakeven_m": 36.7,
-    "super_breakeven_m": 29.1,
-    "message": "Not sold in WA. Check The Lott: BUY only if Mega >= $37M or Super >= $29.5M.",
+    "mega_breakeven_m_570": 36.64,
+    "mega_breakeven_m_550": 34.83,
+    "super_breakeven_m_230": 28.92,
+    "super_breakeven_m_220": 27.13,
+    "message": "Available in SA via The Lott (not in WA Lotterywest API). Only lottery that can cross +EV: BUY only if Mega >= $37M ($5.70) / $35M ($5.50) or Super >= $29M ($2.30) / $27.5M ($2.20).",
     "url": "https://www.thelott.com/lucky-lotteries"
   },
   "events_14d": [
@@ -92,28 +94,28 @@
       "date_pretty": "Fri 18 Dec",
       "weekday": "Fri",
       "game": "medley",
-      "game_label": "Millionaire Medley",
+      "game_label": "Weekday Windfall / Medley",
       "draw_number": 4796,
       "confirmed": true,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "HOLD",
       "meets_criteria": false,
-      "reason": "Normal week (no Double Win / Cashcade promo)."
+      "reason": "Normal week (~54% RTP; no Double Win / Cashcade promo)."
     },
     {
       "date": "2026-12-21",
       "date_pretty": "Mon 21 Dec",
       "weekday": "Mon",
       "game": "medley",
-      "game_label": "Millionaire Medley",
+      "game_label": "Weekday Windfall / Medley",
       "draw_number": 4797,
       "confirmed": false,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "WATCH",
       "meets_criteria": false,
-      "reason": "Normal unless Monday's draw triggers a Double Win / Cashcade promo week."
+      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
     },
     {
       "date": "2026-12-22",
@@ -127,49 +129,49 @@
       "jackpot_text": "$20M",
       "status": "HOLD",
       "meets_criteria": false,
-      "reason": "Only $20M (way below $90M+ buy zone)."
+      "reason": "Only $20M (below $90M+ least-bad zone; Prize Boosts have only ever occurred on $8M draws)."
     },
     {
       "date": "2026-12-23",
       "date_pretty": "Wed 23 Dec",
       "weekday": "Wed",
       "game": "medley",
-      "game_label": "Millionaire Medley",
+      "game_label": "Weekday Windfall / Medley",
       "draw_number": 4798,
       "confirmed": false,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "WATCH",
       "meets_criteria": false,
-      "reason": "Normal unless Monday's draw triggers a Double Win / Cashcade promo week."
+      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
     },
     {
       "date": "2026-12-25",
       "date_pretty": "Fri 25 Dec",
       "weekday": "Fri",
       "game": "medley",
-      "game_label": "Millionaire Medley",
+      "game_label": "Weekday Windfall / Medley",
       "draw_number": 4799,
       "confirmed": false,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "WATCH",
       "meets_criteria": false,
-      "reason": "Normal unless Monday's draw triggers a Double Win / Cashcade promo week."
+      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
     },
     {
       "date": "2026-12-28",
       "date_pretty": "Mon 28 Dec",
       "weekday": "Mon",
       "game": "medley",
-      "game_label": "Millionaire Medley",
+      "game_label": "Weekday Windfall / Medley",
       "draw_number": 4800,
       "confirmed": false,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "WATCH",
       "meets_criteria": false,
-      "reason": "Normal unless Monday's draw triggers a Double Win / Cashcade promo week."
+      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
     },
     {
       "date": "2026-12-29",
@@ -190,28 +192,28 @@
       "date_pretty": "Wed 30 Dec",
       "weekday": "Wed",
       "game": "medley",
-      "game_label": "Millionaire Medley",
+      "game_label": "Weekday Windfall / Medley",
       "draw_number": 4801,
       "confirmed": false,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "WATCH",
       "meets_criteria": false,
-      "reason": "Normal unless Monday's draw triggers a Double Win / Cashcade promo week."
+      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
     },
     {
       "date": "2027-01-01",
       "date_pretty": "Fri 1 Jan",
       "weekday": "Fri",
       "game": "medley",
-      "game_label": "Millionaire Medley",
+      "game_label": "Weekday Windfall / Medley",
       "draw_number": 4802,
       "confirmed": false,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "WATCH",
       "meets_criteria": false,
-      "reason": "Normal unless Monday's draw triggers a Double Win / Cashcade promo week."
+      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
     }
   ],
   "context_skip": [

@@ -117,15 +117,13 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
     while cur_date <= horizon:
         is_confirmed = (step_idx == 0)
         if cur_jp >= 90.0:
-            status = "BUY"
-            reason = f"${cur_jp:g}M hits our $90M+ buy zone."
-        elif cur_jp >= 73.0:
-            status = "WATCH"
-            reason = f"${cur_jp:g}M — BUY only if a +30% Prize Boost is announced."
+            # M7: $90M-$100M Oz Lotto is ~87-91% SA / ~90-94% WA (NOT +EV) -> label OPTIONAL, never BUY!
+            status = "OPTIONAL"
+            reason = f"${cur_jp:g}M reaches the $90M+ least-bad Oz Lotto zone (~87–91% SA / ~90–94% WA via brother; still NOT +EV)."
         else:
             status = "HOLD"
             reason = (
-                f"Only ${cur_jp:g}M (way below $90M+ buy zone)."
+                f"Only ${cur_jp:g}M (below $90M+ least-bad zone; Prize Boosts have only ever occurred on $8M draws)."
                 if is_confirmed
                 else f"Max ~${cur_jp:g}M if prior draw rolls over (still below $90M+)."
             )
@@ -141,7 +139,7 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
             "jackpot_m": cur_jp,
             "jackpot_text": f"${cur_jp:g}M" + ("" if is_confirmed else " (max est.)"),
             "status": status,
-            "meets_criteria": status == "BUY",
+            "meets_criteria": status in ("BUY", "OPTIONAL"),
             "reason": reason,
         })
         cur_date += datetime.timedelta(days=7)
@@ -172,27 +170,28 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
         iso_wk = cur_date.isocalendar()[:2]
         wd = cur_date.strftime("%a")
         if iso_wk == active_week_iso and same_week_promos:
-            status = "BUY"
-            reason = f"Promo week confirmed ({same_week_promos[0]['draw_date']} Div 4 = ${same_week_promos[0]['div4_each']:.2f}) — ~83–99% value!"
+            # M7: Promo week median is ~82.2% SA / ~83.2% WA (NOT +EV) -> label OPTIONAL, never BUY!
+            status = "OPTIONAL"
+            reason = f"Promo week confirmed ({same_week_promos[0]['draw_date']} Div 4 = ${same_week_promos[0]['div4_each']:.2f}) — ~82% SA / ~83% WA median (10th–90th: 73–92%, NOT +EV)."
         elif iso_wk == active_week_iso and same_week_checked and wd in ("Wed", "Fri"):
             status = "HOLD"
-            reason = f"Normal week (no Double Win / Cashcade promo)."
+            reason = "Normal week (~54% RTP; no Double Win / Cashcade promo)."
         else:
             status = "WATCH"
-            reason = "Normal unless Monday's draw triggers a Double Win / Cashcade promo week."
+            reason = "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
 
         events.append({
             "date": cur_date.isoformat(),
             "date_pretty": cur_date.strftime("%a %-d %b"),
             "weekday": wd,
             "game": "medley",
-            "game_label": "Millionaire Medley",
+            "game_label": "Weekday Windfall / Medley",
             "draw_number": cur_num,
             "confirmed": cur_date == med_next_date,
             "jackpot_m": 1.0,
-            "jackpot_text": "$1M" + (" (PROMO!)" if status == "BUY" else ""),
+            "jackpot_text": "$1M" + (" (PROMO)" if status == "OPTIONAL" else ""),
             "status": status,
-            "meets_criteria": status == "BUY",
+            "meets_criteria": status in ("BUY", "OPTIONAL"),
             "reason": reason,
         })
         delta = 3 if cur_date.weekday() == 4 else 2
@@ -218,19 +217,23 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
     playable = [e for e in events if e["meets_criteria"]]
 
     if playable:
-        first_buy = playable[0]
-        signal = "BUY"
-        headline = f"BUY — {first_buy['game_label']} ({first_buy['jackpot_text']}) on {first_buy['date_pretty']}"
-        wait_until_text = f"BUY NOW ({first_buy['date_pretty']})"
-        wait_until_detail = first_buy["reason"]
+        first_ev = playable[0]
+        signal = "BUY" if any(e["status"] == "BUY" for e in playable) else "OPTIONAL"
+        if signal == "BUY":
+            headline = f"BUY (+EV) — {first_ev['game_label']} ({first_ev['jackpot_text']}) on {first_ev['date_pretty']}"
+            wait_until_text = f"BUY (+EV): {first_ev['date_pretty']}"
+        else:
+            headline = f"OPTIONAL (LEAST-BAD, NOT +EV) — {first_ev['game_label']} ({first_ev['jackpot_text']}) on {first_ev['date_pretty']}"
+            wait_until_text = f"Optional recreational window: {first_ev['date_pretty']}"
+        wait_until_detail = first_ev["reason"]
     else:
         signal = "HOLD"
         headline = f"HOLD — Wait until at least {earliest_oz_buy['date_pretty']}"
         wait_until_text = f"Wait until {earliest_oz_buy['date_pretty']}"
         wait_until_detail = (
-            f"Nothing worth buying in the next 14 days. Oz Lotto is only ${oz_jp_m:g}M ({oz_date.strftime('%a %-d %b')}), "
-            f"so the earliest it can roll to $90M+ is {earliest_oz_buy['date_pretty']} "
-            f"(unless a surprise Monday Medley promo week drops sooner)."
+            f"Nothing worth playing in the next 14 days. Oz Lotto is only ${oz_jp_m:g}M ({oz_date.strftime('%a %-d %b')}), "
+            f"so the earliest it can roll to $90M+ (least-bad recreational zone, still not +EV) is {earliest_oz_buy['date_pretty']} "
+            f"(unless a Weekday Windfall promo week or SA Lucky Lotteries $35M–$37M+ jackpot occurs sooner)."
         )
 
     return {
@@ -261,9 +264,11 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
             "recent_draws": med_recent[:5],
         },
         "lucky_lotteries_note": {
-            "mega_breakeven_m": 36.7,
-            "super_breakeven_m": 29.1,
-            "message": "Not sold in WA. Check The Lott: BUY only if Mega >= $37M or Super >= $29.5M.",
+            "mega_breakeven_m_570": 36.64,
+            "mega_breakeven_m_550": 34.83,
+            "super_breakeven_m_230": 28.92,
+            "super_breakeven_m_220": 27.13,
+            "message": "Available in SA via The Lott (not in WA Lotterywest API). Only lottery that can cross +EV: BUY only if Mega >= $37M ($5.70) / $35M ($5.50) or Super >= $29M ($2.30) / $27.5M ($2.20).",
             "url": "https://www.thelott.com/lucky-lotteries",
         },
         "events_14d": events,

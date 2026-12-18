@@ -1,12 +1,19 @@
-name: Refresh Live 14-Day Lottery Radar
+name: Refresh Live 14-Day Lottery Radar & Push Alerts
 
 on:
   schedule:
     - cron: '15 */6 * * *'
   workflow_dispatch:
+    inputs:
+      send_test_alert:
+        description: 'Send a one-off test GitHub Issue notification to @junglej1m'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   update-radar:
@@ -28,4 +35,13 @@ jobs:
             git push
           else
             echo "No changes to radar.json"
+          fi
+      - name: Push GitHub Issue alert if any PLAY draw is in the next 14 days
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ inputs.send_test_alert }}" = "true" ]; then
+            python3 scripts/notify_radar.py --radar radar.json --repo "${{ github.repository }}" --mention junglej1m --test-alert
+          else
+            python3 scripts/notify_radar.py --radar radar.json --repo "${{ github.repository }}" --mention junglej1m
           fi

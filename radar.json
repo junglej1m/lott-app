@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-18T21:53:30Z",
-  "horizon_start": "2026-12-18",
-  "horizon_end": "2027-01-01",
+  "generated_at_utc": "2026-12-19T04:59:40Z",
+  "horizon_start": "2026-12-19",
+  "horizon_end": "2027-01-02",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
   "signal": "HOLD",
   "playable_count_14d": 0,

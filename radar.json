@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-19T04:59:40Z",
+  "generated_at_utc": "2026-12-19T11:55:04Z",
   "horizon_start": "2026-12-19",
   "horizon_end": "2027-01-02",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -211,9 +211,9 @@
       "status": "HOLD"
     },
     {
-      "date": "2026-12-19",
+      "date": "2026-12-26",
       "game_label": "Saturday Lotto",
-      "draw_number": 4739,
+      "draw_number": 4741,
       "jackpot_text": "$6 million",
       "status": "HOLD"
     }

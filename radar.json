@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-21T14:58:59Z",
-  "horizon_start": "2026-12-21",
-  "horizon_end": "2027-01-04",
+  "generated_at_utc": "2026-12-22T00:27:00Z",
+  "horizon_start": "2026-12-22",
+  "horizon_end": "2027-01-05",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
   "signal": "HOLD",
   "playable_count_14d": 0,
@@ -200,6 +200,20 @@
       "status": "WATCH",
       "meets_criteria": false,
       "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
+    },
+    {
+      "date": "2027-01-05",
+      "date_pretty": "Tue 5 Jan",
+      "weekday": "Tue",
+      "game": "oz",
+      "game_label": "Oz Lotto",
+      "draw_number": 1716,
+      "confirmed": false,
+      "jackpot_m": 40.0,
+      "jackpot_text": "$40M (max est.)",
+      "status": "HOLD",
+      "meets_criteria": false,
+      "reason": "Max ~$40M if prior draw rolls over (still below $90M+)."
     }
   ],
   "context_skip": [

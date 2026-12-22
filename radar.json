@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-22T00:27:00Z",
+  "generated_at_utc": "2026-12-22T13:52:55Z",
   "horizon_start": "2026-12-22",
   "horizon_end": "2027-01-05",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -10,22 +10,22 @@
     "date": "2027-01-26",
     "date_pretty": "Tue 26 Jan 2027",
     "label": "Wait until Tue 26 Jan 2027",
-    "detail": "Nothing worth playing in the next 14 days. Oz Lotto is only $20M (Tue 22 Dec), so the earliest it can roll to $90M+ (least-bad recreational zone, still not +EV) is Tue 26 Jan 2027 (unless a Weekday Windfall promo week or SA Lucky Lotteries $35M\u2013$37M+ jackpot occurs sooner).",
+    "detail": "Nothing worth playing in the next 14 days. Oz Lotto is only $30M (Tue 29 Dec), so the earliest it can roll to $90M+ (least-bad recreational zone, still not +EV) is Tue 26 Jan 2027 (unless a Weekday Windfall promo week or SA Lucky Lotteries $35M\u2013$37M+ jackpot occurs sooner).",
     "outside_14d": true,
     "earliest_oz_buy": {
       "date": "2027-01-26",
       "date_pretty": "Tue 26 Jan 2027",
       "draw_number": 1719,
       "projected_jackpot_m": 90.0,
-      "weeks_away": 5,
+      "weeks_away": 4,
       "is_confirmed": false
     }
   },
   "oz_next": {
-    "draw_number": 1714,
-    "date": "2026-12-22",
-    "date_pretty": "Tue 22 Dec",
-    "jackpot_m": 20.0
+    "draw_number": 1715,
+    "date": "2026-12-29",
+    "date_pretty": "Tue 29 Dec",
+    "jackpot_m": 30.0
   },
   "medley_status": {
     "active_promo_week": false,
@@ -90,20 +90,6 @@
   },
   "events_14d": [
     {
-      "date": "2026-12-22",
-      "date_pretty": "Tue 22 Dec",
-      "weekday": "Tue",
-      "game": "oz",
-      "game_label": "Oz Lotto",
-      "draw_number": 1714,
-      "confirmed": true,
-      "jackpot_m": 20.0,
-      "jackpot_text": "$20M",
-      "status": "HOLD",
-      "meets_criteria": false,
-      "reason": "Only $20M (below $90M+ least-bad zone; Prize Boosts have only ever occurred on $8M draws)."
-    },
-    {
       "date": "2026-12-23",
       "date_pretty": "Wed 23 Dec",
       "weekday": "Wed",
@@ -152,12 +138,12 @@
       "game": "oz",
       "game_label": "Oz Lotto",
       "draw_number": 1715,
-      "confirmed": false,
+      "confirmed": true,
       "jackpot_m": 30.0,
-      "jackpot_text": "$30M (max est.)",
+      "jackpot_text": "$30M",
       "status": "HOLD",
       "meets_criteria": false,
-      "reason": "Max ~$30M if prior draw rolls over (still below $90M+)."
+      "reason": "Only $30M (below $90M+ least-bad zone; Prize Boosts have only ever occurred on $8M draws)."
     },
     {
       "date": "2026-12-30",

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T05:56:05Z",
+  "generated_at_utc": "2026-12-24T13:42:57Z",
   "horizon_start": "2026-12-24",
   "horizon_end": "2027-01-07",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -204,10 +204,10 @@
   ],
   "context_skip": [
     {
-      "date": "2026-12-24",
+      "date": "2026-12-31",
       "game_label": "Powerball",
-      "draw_number": 1597,
-      "jackpot_text": "$30 million",
+      "draw_number": 1598,
+      "jackpot_text": "$40 million",
       "status": "HOLD"
     },
     {

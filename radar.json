@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-25T05:50:28Z",
+  "generated_at_utc": "2026-12-25T13:36:25Z",
   "horizon_start": "2026-12-25",
   "horizon_end": "2027-01-08",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -29,15 +29,16 @@
   },
   "medley_status": {
     "active_promo_week": false,
-    "last_detected_promo": {
-      "draw_date": "2026-12-02",
-      "draw_num": 4789,
-      "div4_each": 49.5,
-      "div5_each": 29.2,
-      "div6_each": 25.4,
-      "is_promo": true
-    },
+    "last_detected_promo": null,
     "recent_draws": [
+      {
+        "draw_date": "2026-12-25",
+        "draw_num": 4799,
+        "div4_each": 25.85,
+        "div5_each": 15.45,
+        "div6_each": 14.4,
+        "is_promo": false
+      },
       {
         "draw_date": "2026-12-23",
         "draw_num": 4798,
@@ -69,14 +70,6 @@
         "div5_each": 13.4,
         "div6_each": 10.7,
         "is_promo": false
-      },
-      {
-        "draw_date": "2026-12-14",
-        "draw_num": 4794,
-        "div4_each": 25.55,
-        "div5_each": 16.55,
-        "div6_each": 14.6,
-        "is_promo": false
       }
     ]
   },
@@ -90,27 +83,13 @@
   },
   "events_14d": [
     {
-      "date": "2026-12-25",
-      "date_pretty": "Fri 25 Dec",
-      "weekday": "Fri",
-      "game": "medley",
-      "game_label": "Weekday Windfall / Medley",
-      "draw_number": 4799,
-      "confirmed": true,
-      "jackpot_m": 1.0,
-      "jackpot_text": "$1M",
-      "status": "HOLD",
-      "meets_criteria": false,
-      "reason": "Normal week (~54% RTP; no Double Win / Cashcade promo)."
-    },
-    {
       "date": "2026-12-28",
       "date_pretty": "Mon 28 Dec",
       "weekday": "Mon",
       "game": "medley",
       "game_label": "Weekday Windfall / Medley",
       "draw_number": 4800,
-      "confirmed": false,
+      "confirmed": true,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "WATCH",

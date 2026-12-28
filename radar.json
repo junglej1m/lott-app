@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-28T06:09:34Z",
+  "generated_at_utc": "2026-12-28T16:25:39Z",
   "horizon_start": "2026-12-28",
   "horizon_end": "2027-01-11",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -32,6 +32,14 @@
     "last_detected_promo": null,
     "recent_draws": [
       {
+        "draw_date": "2026-12-28",
+        "draw_num": 4800,
+        "div4_each": 26.7,
+        "div5_each": 18.25,
+        "div6_each": 15.6,
+        "is_promo": false
+      },
+      {
         "draw_date": "2026-12-25",
         "draw_num": 4799,
         "div4_each": 25.85,
@@ -62,14 +70,6 @@
         "div5_each": 16.15,
         "div6_each": 11.25,
         "is_promo": false
-      },
-      {
-        "draw_date": "2026-12-16",
-        "draw_num": 4795,
-        "div4_each": 25.1,
-        "div5_each": 13.4,
-        "div6_each": 10.7,
-        "is_promo": false
       }
     ]
   },
@@ -82,20 +82,6 @@
     "url": "https://www.thelott.com/lucky-lotteries"
   },
   "events_14d": [
-    {
-      "date": "2026-12-28",
-      "date_pretty": "Mon 28 Dec",
-      "weekday": "Mon",
-      "game": "medley",
-      "game_label": "Weekday Windfall / Medley",
-      "draw_number": 4800,
-      "confirmed": true,
-      "jackpot_m": 1.0,
-      "jackpot_text": "$1M",
-      "status": "WATCH",
-      "meets_criteria": false,
-      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
-    },
     {
       "date": "2026-12-29",
       "date_pretty": "Tue 29 Dec",
@@ -117,12 +103,12 @@
       "game": "medley",
       "game_label": "Weekday Windfall / Medley",
       "draw_number": 4801,
-      "confirmed": false,
+      "confirmed": true,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
-      "status": "WATCH",
+      "status": "HOLD",
       "meets_criteria": false,
-      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
+      "reason": "Normal week (~54% RTP; no Double Win / Cashcade promo)."
     },
     {
       "date": "2027-01-01",
@@ -134,9 +120,9 @@
       "confirmed": false,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
-      "status": "WATCH",
+      "status": "HOLD",
       "meets_criteria": false,
-      "reason": "Normal unless a Double Win / Cashcade promo week is scheduled (check Upcoming Lotto Events / Mon draw)."
+      "reason": "Normal week (~54% RTP; no Double Win / Cashcade promo)."
     },
     {
       "date": "2027-01-04",

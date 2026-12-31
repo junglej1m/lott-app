@@ -124,9 +124,10 @@
     const pool = Object.keys(weights).map(Number).sort((a, b) => a - b);
     const chosen = [], chosenKeys = new Set(), usage = {};
     for (const b of pool) usage[b] = 0;
+    const trials = nGames > 15 ? 900 : 1800;
     for (let g = 0; g < nGames; g++) {
       const cands = new Map();
-      for (let t = 0; t < 1800; t++) {
+      for (let t = 0; t < trials; t++) {
         const line = sample(pool, k).sort((a, b) => a - b);
         const key = line.join(",");
         if (chosenKeys.has(key) || cands.has(key)) continue;
@@ -203,20 +204,35 @@
       throw new Error("Could not find playslip grid — click 'Create your own' first.");
     }
 
-    // 2. Select exact number of games in the Games <select>
+    // 2. Select exact (or smallest >=) number of games in the Games/Sets <select>
+    let selectNote = "";
     const gameSel = [...document.querySelectorAll("select")].find(s =>
-      [...s.options].some(o => /^\d+\s+Games?\s*-\s*\$/i.test(o.text.trim()))
+      [...s.options].some(o => /^\d+\s+(?:Games?|Sets?)\s*-\s*\$/i.test(o.text.trim()))
     );
     if (gameSel) {
-      const targetOpt = [...gameSel.options].find(o => new RegExp(`^${lines.length}\\s+Games?\\s*-`, "i").test(o.text.trim()));
-      if (targetOpt && gameSel.value !== targetOpt.value) {
-        setStatus(`Setting ${lines.length} games...`);
-        gameSel.value = targetOpt.value;
-        gameSel.dispatchEvent(new Event("input", { bubbles: true }));
-        gameSel.dispatchEvent(new Event("change", { bubbles: true }));
-        for (let w = 0; w < 20; w++) {
-          await sleep(120);
-          if (document.querySelectorAll(".content .number-grid").length >= lines.length) break;
+      const opts = [...gameSel.options]
+        .map(o => {
+          const m = o.text.trim().match(/^(\d+)\s+(?:Games?|Sets?)\s*-/i);
+          return m ? { n: Number(m[1]), opt: o } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.n - b.n);
+      const exact = opts.find(x => x.n === lines.length);
+      const chosen = exact || opts.find(x => x.n >= lines.length);
+      if (!chosen && opts.length) {
+        throw new Error(`This playslip supports up to ${opts[opts.length - 1].n} games (you asked for ${lines.length}).`);
+      }
+      if (chosen) {
+        if (!exact) selectNote = ` (slip has ${chosen.n}g — filled first ${lines.length})`;
+        if (gameSel.value !== chosen.opt.value) {
+          setStatus(`Setting ${chosen.n} games...`);
+          gameSel.value = chosen.opt.value;
+          gameSel.dispatchEvent(new Event("input", { bubbles: true }));
+          gameSel.dispatchEvent(new Event("change", { bubbles: true }));
+          for (let w = 0; w < 25; w++) {
+            await sleep(120);
+            if (document.querySelectorAll(".content .number-grid").length >= lines.length) break;
+          }
         }
       }
     }
@@ -272,7 +288,7 @@
     if (filledGames !== lines.length) {
       throw new Error(`Only verified ${filledGames}/${lines.length} games — please double-check playslip.`);
     }
-    setStatus(`Filled ${filledGames}/${lines.length} games! Review & click Add to Cart manually.`);
+    setStatus(`Filled ${filledGames}/${lines.length} games${selectNote}! Review & click Add to Cart manually.`);
   }
 
   async function fillGenericGrid(lines, setStatus) {
@@ -390,6 +406,24 @@
           padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
         }
         .chip.active { background: rgba(16,185,129,0.2); border-color: #10b981; color: #fff; }
+        .custom-row {
+          display: flex; align-items: center; justify-content: space-between; gap: 6px;
+          background: #0b1120; border: 1px solid #1e293b; border-radius: 8px; padding: 5px 8px;
+        }
+        .custom-lbl { font-size: 11px; color: #94a3b8; font-weight: 700; }
+        .stepper { display: flex; align-items: center; gap: 4px; }
+        .step-btn {
+          width: 24px; height: 24px; border-radius: 6px; border: 1px solid #334155;
+          background: #1e293b; color: #e2e8f0; font-size: 14px; font-weight: 800; cursor: pointer;
+          line-height: 1;
+        }
+        .step-btn:hover { border-color: #10b981; color: #fff; }
+        .num-in {
+          width: 52px; height: 24px; text-align: center; border-radius: 6px;
+          border: 1px solid #334155; background: #0f172a; color: #fff;
+          font-size: 12px; font-weight: 800;
+        }
+        .num-in:focus { outline: none; border-color: #10b981; }
         .btn-go {
           width: 100%; padding: 10px; border: none; border-radius: 9px; cursor: pointer;
           background: linear-gradient(135deg, #10b981, #059669); color: #042f2e;
@@ -427,7 +461,15 @@
         <div class="body" id="body">
           <div class="sub" id="game-lbl">${GAME.label} • 1-click generator &amp; playslip filler (never clicks Buy).</div>
           <div class="chips" id="chips"></div>
-          <button class="btn-go" id="go">&#127922; Generate &amp; Fill Playslip</button>
+          <div class="custom-row">
+            <span class="custom-lbl">Games (1–50):</span>
+            <div class="stepper">
+              <button class="step-btn" id="dec" type="button" title="Fewer games">&#8722;</button>
+              <input class="num-in" id="custom-n" type="number" min="1" max="50" value="${GAME.defaultN}">
+              <button class="step-btn" id="inc" type="button" title="More games">+</button>
+            </div>
+          </div>
+          <button class="btn-go" id="go">&#127922; Generate &amp; Fill ${GAME.defaultN} Games</button>
           <div class="status" id="status"></div>
           <div class="lines" id="lines"></div>
           <div class="lucky" id="lucky-strip"></div>
@@ -446,6 +488,9 @@
     let lastLines = [];
     let lastPbs = null;
     const chipsEl = shadowRoot.getElementById("chips");
+    const customIn = shadowRoot.getElementById("custom-n");
+    const decBtn = shadowRoot.getElementById("dec");
+    const incBtn = shadowRoot.getElementById("inc");
     const statusEl = shadowRoot.getElementById("status");
     const linesEl = shadowRoot.getElementById("lines");
     const goBtn = shadowRoot.getElementById("go");
@@ -454,17 +499,37 @@
     const bodyEl = shadowRoot.getElementById("body");
     const minBtn = shadowRoot.getElementById("min");
 
+    function setGameCount(n) {
+      const clamped = Math.max(1, Math.min(50, Math.round(Number(n) || GAME.defaultN)));
+      selectedN = clamped;
+      customIn.value = String(clamped);
+      goBtn.innerHTML = `&#127922; Generate &amp; Fill ${clamped} ${clamped === 1 ? "Game" : "Games"}`;
+      chipsEl.querySelectorAll(".chip").forEach(x => {
+        x.classList.toggle("active", Number(x.dataset.n) === clamped);
+      });
+    }
+
     GAME.presets.forEach(p => {
       const b = document.createElement("button");
       b.className = "chip" + (p.n === selectedN ? " active" : "");
+      b.dataset.n = String(p.n);
       b.textContent = p.label;
-      b.addEventListener("click", () => {
-        selectedN = p.n;
-        chipsEl.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
-        b.classList.add("active");
-      });
+      b.addEventListener("click", () => setGameCount(p.n));
       chipsEl.appendChild(b);
     });
+
+    decBtn.addEventListener("click", () => setGameCount(selectedN - 1));
+    incBtn.addEventListener("click", () => setGameCount(selectedN + 1));
+    customIn.addEventListener("input", () => {
+      const raw = parseInt(customIn.value, 10);
+      if (!Number.isNaN(raw) && raw >= 1 && raw <= 50) {
+        selectedN = raw;
+        goBtn.innerHTML = `&#127922; Generate &amp; Fill ${raw} ${raw === 1 ? "Game" : "Games"}`;
+        chipsEl.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", Number(x.dataset.n) === raw));
+      }
+    });
+    customIn.addEventListener("change", () => setGameCount(customIn.value));
+    setGameCount(GAME.defaultN);
 
     shadowRoot.getElementById("hdr").addEventListener("click", () => {
       const h = bodyEl.classList.toggle("hidden");

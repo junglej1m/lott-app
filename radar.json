@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-31T06:06:50Z",
+  "generated_at_utc": "2026-12-31T14:22:38Z",
   "horizon_start": "2026-12-31",
   "horizon_end": "2027-01-14",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -233,25 +233,25 @@
       "game": "powerball",
       "game_label": "Powerball",
       "priority": 2,
-      "date": "2026-12-31",
-      "date_pretty": "Thu 31 Dec",
-      "draw_number": 1598,
-      "jackpot_m": 40.0,
-      "jackpot_text": "$40 million",
+      "date": "2027-01-07",
+      "date_pretty": "Thu 7 Jan",
+      "draw_number": 1599,
+      "jackpot_m": 10.0,
+      "jackpot_text": "$10 million",
       "status": "LOW PRIORITY",
       "meets_criteria": false,
-      "rtp_sa_pct": 47.4,
-      "rtp_wa_pct": 47.7,
+      "rtp_sa_pct": 36.4,
+      "rtp_wa_pct": 36.6,
       "rtp_basis": "QuickPick sales-curve model",
-      "reason": "Value trap: ~47% at $40M and never above ~67% even at $200M."
+      "reason": "Value trap: ~36% at $10M and never above ~67% even at $200M."
     },
     {
       "game": "setforlife",
       "game_label": "Set for Life",
       "priority": 2,
-      "date": "2026-12-31",
-      "date_pretty": "Thu 31 Dec",
-      "draw_number": 4165,
+      "date": "2027-01-01",
+      "date_pretty": "Fri 1 Jan",
+      "draw_number": 4166,
       "jackpot_m": 0.0,
       "jackpot_text": "$20K a mth for 20 yrs + $200K",
       "status": "LOW PRIORITY",
@@ -264,10 +264,10 @@
   ],
   "context_skip": [
     {
-      "date": "2026-12-31",
+      "date": "2027-01-07",
       "game_label": "Powerball",
-      "draw_number": 1598,
-      "jackpot_text": "$40 million",
+      "draw_number": 1599,
+      "jackpot_text": "$10 million",
       "status": "HOLD"
     },
     {

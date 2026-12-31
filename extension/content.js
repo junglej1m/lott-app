@@ -302,9 +302,34 @@
     setStatus("Filled Game 1! Switch to next game & click again.");
   }
 
-  // === Cached live radar + live Lucky Lotteries SA state ===
+  // === Cached live radar + live Lucky Lotteries SA state + self-update check ===
+  const LOCAL_VERSION = (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getManifest)
+    ? chrome.runtime.getManifest().version
+    : "0.0.0";
+  let remoteVersion = null;
   let radarData = null;
   let luckyData = null;
+
+  function isNewerVersion(remote, local) {
+    const r = String(remote || "").split(".").map(Number);
+    const l = String(local || "").split(".").map(Number);
+    for (let i = 0; i < Math.max(r.length, l.length); i++) {
+      if ((r[i] || 0) > (l[i] || 0)) return true;
+      if ((r[i] || 0) < (l[i] || 0)) return false;
+    }
+    return false;
+  }
+
+  fetch("https://junglej1m.github.io/lott-app/extension/manifest.json?t=" + Math.floor(Date.now() / 300000))
+    .then(r => r.ok ? r.json() : null)
+    .then(m => {
+      if (m && m.version && isNewerVersion(m.version, LOCAL_VERSION)) {
+        remoteVersion = m.version;
+        applyUpdateBanner();
+      }
+    })
+    .catch(() => {});
+
   fetch("https://junglej1m.github.io/lott-app/radar.json")
     .then(r => r.ok ? r.json() : null)
     .then(d => { radarData = d; applyRadarBadge(); })
@@ -330,6 +355,14 @@
   let activeGameId = null;
   let hostEl = null;
   let shadowRoot = null;
+
+  function applyUpdateBanner() {
+    if (!shadowRoot || !remoteVersion) return;
+    const el = shadowRoot.getElementById("upd-banner");
+    if (!el) return;
+    el.style.display = "flex";
+    el.querySelector("#upd-txt").textContent = `Update v${remoteVersion} available (you have v${LOCAL_VERSION})`;
+  }
 
   function applyLuckyStrip() {
     if (!shadowRoot || !luckyData) return;
@@ -451,6 +484,17 @@
         }
         .lucky strong { color: #cbd5e1; }
         .lucky.buy { border-color: #10b981; background: rgba(16,185,129,0.14); color: #6ee7b7; }
+        .upd {
+          display: none; flex-direction: column; gap: 5px;
+          background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.55);
+          border-radius: 8px; padding: 7px 8px; font-size: 10.5px; color: #fde68a;
+        }
+        .upd-row { display: flex; gap: 5px; }
+        .upd-btn {
+          flex: 1; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(245,158,11,0.5);
+          background: rgba(245,158,11,0.2); color: #fff; font-size: 10px; font-weight: 800;
+          cursor: pointer; text-align: center; text-decoration: none;
+        }
         .foot { font-size: 10px; color: #64748b; }
       </style>
       <div class="box">
@@ -459,6 +503,14 @@
           <button class="min-btn" id="min" title="Collapse/Expand">&#8722;</button>
         </div>
         <div class="body" id="body">
+          <div class="upd" id="upd-banner">
+            <strong id="upd-txt">Update available!</strong>
+            <div class="upd-row">
+              <button class="upd-btn" id="upd-copy" type="button">Copy git pull</button>
+              <a class="upd-btn" href="https://github.com/junglej1m/lott-app/archive/refs/heads/main.zip" target="_blank" rel="noopener">Download ZIP &#8599;</a>
+            </div>
+            <span style="font-size:9.5px;color:#fcd34d;">Run pull/unzip, then hit &#8635; Reload on chrome://extensions</span>
+          </div>
           <div class="sub" id="game-lbl">${GAME.label} • 1-click generator &amp; playslip filler (never clicks Buy).</div>
           <div class="chips" id="chips"></div>
           <div class="custom-row">
@@ -591,6 +643,15 @@
       });
     });
 
+    shadowRoot.getElementById("upd-copy").addEventListener("click", e => {
+      navigator.clipboard.writeText("cd ~/lott && git pull").then(() => {
+        const o = e.target.textContent;
+        e.target.textContent = "Copied!";
+        setTimeout(() => { e.target.textContent = o; }, 1200);
+      });
+    });
+
+    applyUpdateBanner();
     applyRadarBadge();
     applyLuckyStrip();
   }

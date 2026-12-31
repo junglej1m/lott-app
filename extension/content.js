@@ -26,7 +26,7 @@
         defaultN: 6,
       };
     }
-    if (p.includes("saturday") && (p.includes("/play") || location.hostname.includes("lotterywest"))) {
+    if ((p.includes("saturday") || p.includes("x-lotto") || p.includes("tattslotto") || p.includes("gold-lotto")) && (p.includes("/play") || location.hostname.includes("lotterywest"))) {
       return {
         id: "sat", key: "saturday", label: "Saturday X Lotto (6/45) • lower priority", k: 6, maxBall: 45,
         presets: [

@@ -97,6 +97,10 @@
   .badge.opt   { background: var(--blue-bg); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
   .badge.watch { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
   .badge.hold  { background: var(--red-bg); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
+  .badge.low   { background: rgba(148,163,184,0.14); color: #94a3b8; border: 1px solid rgba(148,163,184,0.4); white-space: nowrap; }
+  .radar-sub { margin: 14px 0 6px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .tab .t-rank { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #34d399; }
+  .tab.secondary .t-rank { color: var(--muted); }
   .radar-foot {
     margin-top: 10px; font-size: 0.76rem; color: var(--muted);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
@@ -105,7 +109,7 @@
   .radar-foot a:hover { text-decoration: underline; }
 
   /* Tabs */
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
   @media (max-width: 700px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
   .tab {
     background: var(--surface); border: 1px solid var(--border); color: var(--muted);
@@ -360,6 +364,17 @@
           <tbody id="radar-tbody"></tbody>
         </table>
       </div>
+      <div id="radar-other-wrap" style="display:none;">
+        <div class="radar-sub">Other lottos — lower priority (never change the call above)</div>
+        <div style="overflow-x:auto;">
+          <table class="radar-table">
+            <thead>
+              <tr><th>Next draw</th><th>Game</th><th>Draw</th><th>Prize</th><th>Return / $1</th><th>Note</th></tr>
+            </thead>
+            <tbody id="radar-other-tbody"></tbody>
+          </table>
+        </div>
+      </div>
       <div class="radar-foot">
         <span id="radar-lucky-note"></span>
         <span id="radar-updated"></span>
@@ -370,18 +385,27 @@
   <!-- ==================== GAME TABS ==================== -->
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="oz">
+      <span class="t-rank">Top pick</span>
       <span class="t-title">Oz Lotto</span>
       <span class="t-sub">Least-bad at $90M+ (not +EV)</span>
     </button>
     <button class="tab" data-tab="medley">
+      <span class="t-rank">Top pick</span>
       <span class="t-title">Weekday Windfall / Medley</span>
       <span class="t-sub">Promo weeks ~82% median (not +EV)</span>
     </button>
     <button class="tab" data-tab="lucky">
+      <span class="t-rank">Top pick</span>
       <span class="t-title">Lucky Lotteries</span>
       <span class="t-sub">BUY at $37M+ Mega / $29.5M+ Super</span>
     </button>
-    <button class="tab" data-tab="audit">
+    <button class="tab secondary" data-tab="other">
+      <span class="t-rank">Lower priority</span>
+      <span class="t-title">Other Lottos</span>
+      <span class="t-sub">X Lotto, Powerball, Set for Life</span>
+    </button>
+    <button class="tab secondary" data-tab="audit">
+      <span class="t-rank">Tool</span>
       <span class="t-title">Check My Numbers</span>
       <span class="t-sub">Roast your mates' birthdays</span>
     </button>
@@ -602,7 +626,95 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 4: CHECK MY NUMBERS ==================== -->
+  <!-- ==================== TAB 4: OTHER LOTTOS (LOWER PRIORITY) ==================== -->
+  <section id="panel-other" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Other Lottos — Lower Priority</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Every other number-pick draw, with the same anti-crowding generator and an honest return figure. None of these beats the three top picks (Lucky Lotteries above break-even, Oz Lotto <code>$90M+</code>, Weekday Windfall promo weeks), so they never change the HOLD / BUY call at the top.
+        </p>
+        <div class="controls">
+          <div class="field">
+            <label for="other-game">Game</label>
+            <select id="other-game">
+              <option value="saturday" selected>Saturday X Lotto (6 of 45)</option>
+              <option value="powerball">Powerball (7 of 35 + Powerball)</option>
+              <option value="setforlife">Set for Life (7 of 44)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="other-games">Games</label>
+            <input id="other-games" type="number" min="1" max="18" value="6" style="width:82px">
+          </div>
+          <div class="field" id="other-draw-field">
+            <label for="other-draw">Draw Type</label>
+            <select id="other-draw">
+              <option value="regular">Normal Saturday (~$5–6M)</option>
+              <option value="superdraw">Superdraw ($20M)</option>
+              <option value="megadraw">Megadraw ($30M+)</option>
+            </select>
+          </div>
+          <div class="field" id="other-jp-field" style="display:none;">
+            <label for="other-jp">Jackpot: <strong id="other-jp-lbl" style="color:#fff">$50M</strong></label>
+            <input id="other-jp" type="range" min="5" max="200" step="1" value="50">
+          </div>
+          <div class="field">
+            <label for="other-market">Market</label>
+            <select id="other-market">
+              <option value="sa" selected>SA — The Lott</option>
+              <option value="wa">WA via Brother</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="other-verdict" class="verdict"></div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k-lbl">Est. Return / $1</div>
+            <div class="k-val" id="other-kpi-rtp">—</div>
+            <div class="k-sub" id="other-kpi-qp">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Approx. Cost</div>
+            <div class="k-val" id="other-kpi-cost">—</div>
+            <div class="k-sub" id="other-kpi-price">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Versus Top Picks</div>
+            <div class="k-val" id="other-kpi-gap">—</div>
+            <div class="k-sub">Oz $90M+ ~89–91% • Windfall promo ~82%</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <button id="other-gen-btn" class="btn-primary">&#127922; Roll Fresh Numbers</button>
+          <button id="other-copy-btn" class="btn-secondary">&#128203; Copy for Group Chat</button>
+        </div>
+
+        <div id="other-lines" class="lines-list"></div>
+        <div class="play-links">
+          <span>Play logged in:</span>
+          <a id="other-link-sa" class="btn-link" href="https://www.thelott.com/saturday-lotto/play" target="_blank" rel="noopener">The Lott (SA) &#8599;</a>
+          <a id="other-link-wa" class="btn-link" href="https://play.lotterywest.wa.gov.au/games/saturday-lotto" target="_blank" rel="noopener">Lotterywest (WA via brother) &#8599;</a>
+          <button class="btn-link" type="button" data-open-autofill style="cursor:pointer;color:#fbbf24;">&#9889; Desktop Autofill</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span id="other-slip-title">Playslip Preview (1–45)</span> <span id="other-slip-label" style="color:#34d399">G1</span></h3>
+        <p id="other-slip-note" style="font-size:0.78rem; color:var(--muted);"></p>
+        <div id="other-slip" class="slip-grid"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#10b981"></span>32+ High Pool</span>
+          <span class="leg-item"><span class="swatch" style="background:rgba(244,63,94,0.45)"></span>Crowded Birthdays</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: CHECK MY NUMBERS ==================== -->
   <section id="panel-audit" class="panel">
     <div class="grid-2">
       <div class="card">
@@ -612,7 +724,10 @@
             <label for="audit-game">Game</label>
             <select id="audit-game">
               <option value="oz">Oz Lotto (7 numbers)</option>
-              <option value="medley">Millionaire Medley (6 numbers)</option>
+              <option value="medley">Weekday Windfall / Medley (6 numbers)</option>
+              <option value="saturday">Saturday X Lotto (6 numbers)</option>
+              <option value="powerball">Powerball (7 main numbers)</option>
+              <option value="setforlife">Set for Life (7 numbers)</option>
             </select>
           </div>
           <div class="field" style="flex:1; min-width:220px;">
@@ -705,7 +820,11 @@
       </div>
       <div class="exp-box">
         <h4>4. SA vs WA (via brother) pricing &amp; traps</h4>
-        <p><strong>SA (The Lott — live verified):</strong> Oz Lotto <strong>7g $10.20 ($1.457/g)</strong>, Weekday Windfall <strong>6g $4.00 ($0.667/g — ties WA!)</strong>, Sat X Lotto 6g $5.75, Powerball 8g $12.60, Set for Life $11.00. Avoid SA rounding traps (e.g. 7g Windfall $4.75 = $0.679/g) and skip QuickPicks, Systems, Powerball, and $1.65 resellers.</p>
+        <p><strong>SA (The Lott — live verified):</strong> Oz Lotto <strong>7g $10.20 ($1.457/g)</strong>, Weekday Windfall <strong>6g $4.00 ($0.667/g — ties WA!)</strong>, Sat X Lotto 6g $5.75, Powerball 8g $12.60, Set for Life $11.00. Avoid SA rounding traps (e.g. 7g Windfall $4.75 = $0.679/g) and skip QuickPicks, Systems, and $1.65 resellers.</p>
+      </div>
+      <div class="exp-box" style="grid-column: 1 / -1;">
+        <h4 style="color:#94a3b8;">5. Every other lotto is in here too — at lower priority</h4>
+        <p>The <strong>Other Lottos</strong> tab generates low-crowding lines for <strong>Saturday X Lotto</strong> (~52% normal, ~67% on $20M+ Superdraws/Megadraws), <strong>Powerball</strong> (~35–67%, a value trap at every jackpot) and <strong>Set for Life</strong> (~51% present value, never changes). They never drive the HOLD / BUY call: the three top picks stay first because they are the only draws that get near or above break-even.</p>
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -720,6 +839,35 @@
   const OVERCROWDED = new Set([1, 3, 5, 7, 8, 9, 11, 12, 13, 19, 21, 27]);
   const OZ_WEIGHTS = {16:0.985,26:0.992,28:0.995,30:0.998,32:0.966,33:0.993,34:0.97,35:0.99,36:0.945,37:0.969,38:0.947,39:0.933,40:0.944,41:0.932,42:0.962,43:0.945,44:0.941,45:0.978,46:0.831,47:0.836};
   const MED_WEIGHTS = {30:0.93,31:0.94,32:0.852,33:0.89,34:0.844,35:0.89,36:0.86,37:0.812,38:0.82,39:0.78,40:0.868,41:0.788,42:0.836,43:0.804,44:0.796,45:0.828};
+  // Lower-priority games (mirrors NUMBER_GAMES in src/game_plan_2_generator.py)
+  const SAT_WEIGHTS = {30:1.08,31:1.08,32:0.836,33:0.89,34:0.844,35:0.89,36:0.868,37:0.828,38:0.812,39:0.78,40:0.86,41:0.788,42:0.82,43:0.804,44:0.796,45:0.852};
+  const PB_WEIGHTS = {2:1.05,4:1.05,6:1.05,10:1.05,14:1.0,15:1.0,16:1.0,17:1.0,18:1.0,20:1.0,22:0.97,23:1.0,24:0.97,25:0.97,26:0.97,28:0.97,29:0.97,30:0.97,31:0.97,32:0.9,33:0.9,34:0.9,35:0.9};
+  const SFL_WEIGHTS = {24:1.08,25:1.08,26:1.08,28:1.08,29:1.08,30:1.08,31:1.08,32:0.86,33:0.89,34:0.836,35:0.844,36:0.852,37:0.868,38:0.788,39:0.78,40:0.82,41:0.804,42:0.812,43:0.796,44:0.828};
+  const PB_BEST_POWERBALLS = [1, 2, 16, 17, 6, 14, 4, 10];  // 8 least-picked of 1-20 (validated Barrel B probe)
+  // priority 1 = the chosen top picks; priority 2 = supported but never promoted above them
+  const GAME_CFG = {
+    oz:         { label: "Oz Lotto", k: 7, max: 47, weights: null, priority: 1, bdayCap: 2 },
+    medley:     { label: "Weekday Windfall / Medley", k: 6, max: 45, weights: null, priority: 1, bdayCap: 2 },
+    saturday:   { label: "Saturday X Lotto", k: 6, max: 45, weights: SAT_WEIGHTS, priority: 2, bdayCap: 2 },
+    powerball:  { label: "Powerball", k: 7, max: 35, weights: PB_WEIGHTS, priority: 2, bdayCap: null },
+    setforlife: { label: "Set for Life", k: 7, max: 44, weights: SFL_WEIGHTS, priority: 2, bdayCap: 2 },
+  };
+  // Validated out-of-sample returns (%), from data/multi_game_validation_results.json rescaled to SA prices
+  const SAT_SCENARIOS = {
+    sa: { regular: { smart: 52.4, qp: 46.0, bday: 26.5 }, superdraw: { smart: 67.0, qp: 59.2, bday: 31.3 }, megadraw: { smart: 66.9, qp: 59.1, bday: 31.3 } },
+    wa: { regular: { smart: 52.7, qp: 46.3, bday: 26.7 }, superdraw: { smart: 67.4, qp: 59.5, bday: 31.5 }, megadraw: { smart: 67.3, qp: 59.4, bday: 31.5 } },
+  };
+  // QuickPick return (%) by jackpot ($M) at WA $1.5625/g, from data/cross_game_value_results.json
+  const PB_CURVE = [[5,34.5],[10,36.6],[20,40.7],[30,44.4],[50,51.0],[70,56.3],[100,62.1],[150,66.7],[200,67.1]];
+  const SFL_SCENARIOS = {
+    sa: { smartPv: 50.7, smartNominal: 55.7, qpPv: 45.4, bdayPv: 34.2 },
+    wa: { smartPv: 51.4, smartNominal: 56.5, qpPv: 46.0, bdayPv: 34.7 },
+  };
+  const OTHER_PRICE = {
+    saturday:   { sa: 17.20 / 18, wa: 3.80 / 4, saNote: "18g $17.20 / 6g $5.75", waNote: "4g $3.80" },
+    powerball:  { sa: 28.30 / 18, wa: 6.25 / 4, saNote: "18g $28.30 / 8g $12.60", waNote: "4g $6.25" },
+    setforlife: { sa: 11.00 / 14, wa: 10.85 / 14, saNote: "2g × 7 draws $11.00", waNote: "2g × 7 draws $10.85" },
+  };
   const OZ_COEFS = [8.10073, 0.47694, 0.00411];
   const OZ_PROBS = {
     1: 1.5900400147880083e-8, 2: 3.3390840310548173e-7, 3: 4.118203638300941e-6,
@@ -817,8 +965,9 @@
     const bdays = s.filter(b => b <= 31);
     const over = s.filter(b => OVERCROWDED.has(b));
     const anchors = s.filter(b => b === 46 || b === 47);
+    const cfgI = GAME_CFG[game] || GAME_CFG.oz;
     const flags = [];
-    if (bdays.length) flags.push(`${bdays.length} birthday number(s) ≤31 (${bdays.join(", ")}) — heavy sharing`);
+    if (bdays.length && cfgI.bdayCap !== null) flags.push(`${bdays.length} birthday number(s) ≤31 (${bdays.join(", ")}) — heavy sharing`);
     if (over.length) flags.push(`Super-crowded lucky number(s): ${over.join(", ")}`);
     if (game === "oz" && anchors.length === 0) flags.push("Missing 46 or 47 (the least-picked Oz Lotto balls)");
     if (adj.length === 0) flags.push("No adjacent pair (like 38–39) — humans space numbers out, so pairs split less");
@@ -832,8 +981,10 @@
 
   function generateLines(game, nGames) {
     const isOz = game === "oz";
-    const k = isOz ? 7 : 6;
-    const weights = isOz ? OZ_WEIGHTS : MED_WEIGHTS;
+    const cfg = GAME_CFG[game];
+    const k = cfg.k;
+    const weights = cfg.weights || (isOz ? OZ_WEIGHTS : MED_WEIGHTS);
+    const capB = cfg.bdayCap;
     const pool = Object.keys(weights).map(Number).sort((a, b) => a - b);
     const chosen = [], chosenKeys = new Set(), usage = {};
     for (const b of pool) usage[b] = 0;
@@ -845,7 +996,8 @@
         const key = line.join(",");
         if (chosenKeys.has(key) || cands.has(key)) continue;
         const info = inspectLine(line, game);
-        if (info.maxRun >= 4 || info.maxAp >= 5 || info.over.length > 0 || info.bdays.length > 2) continue;
+        if (info.maxRun >= 4 || info.maxAp >= 5 || info.over.length > 0) continue;
+        if (capB !== null && info.bdays.length > capB) continue;
 
         let maxOv = 0, sqOv = 0;
         for (const prev of chosen) {
@@ -855,7 +1007,7 @@
           sqOv += ov * ov;
         }
         const crowdPen = line.reduce((acc, b) => acc + weights[b], 0) * 16.0;
-        const bdayPen = info.bdays.length * 4.0;
+        const bdayPen = capB === null ? 0 : info.bdays.length * 4.0;
         const colPen = info.cols.length * 2.5;
         const diagPen = (info.d6.length + info.d11.length) * 0.8;
         const entPen = info.gapEnt * 1.2;
@@ -923,22 +1075,23 @@
     }
   }
 
-  function renderLines(container, lines, game, slipEl, slipLblEl) {
+  function renderLines(container, lines, game, slipEl, slipLblEl, powerballs) {
     container.innerHTML = "";
-    const maxBall = game === "oz" ? 47 : 45;
+    const maxBall = GAME_CFG[game].max;
     lines.forEach((ln, idx) => {
       const info = inspectLine(ln, game);
       const row = document.createElement("div");
       row.className = "line-row" + (idx === 0 ? " selected" : "");
-      const ballsHtml = ln.map(b => `<span class="${game === "oz" && b >= 46 ? "ball anchor" : "ball"}">${b}</span>`).join("");
-      const adjTxt = info.adj.map(p => p.join("-")).join(", ");
+      let ballsHtml = ln.map(b => `<span class="${game === "oz" && b >= 46 ? "ball anchor" : "ball"}">${b}</span>`).join("");
+      if (powerballs) ballsHtml += `<span style="font-size:0.7rem;font-weight:800;color:#fbbf24;margin:0 2px 0 6px;">PB</span><span class="ball anchor">${powerballs[idx]}</span>`;
+      const adjTxt = info.adj.map(p => p.join("-")).join(", ") || "none";
       row.innerHTML = `
         <div class="line-left">
           <button class="line-check" type="button" title="Mark line as entered">&#10003;</button>
           <span class="g-idx">G${idx + 1}</span>
           <div class="balls">${ballsHtml}</div>
         </div>
-        <div class="line-meta"><span class="pill">pair ${adjTxt}</span><span class="pill ok">CLEAN</span></div>`;
+        <div class="line-meta"><span class="pill">pair ${adjTxt}</span><span class="pill ok">${GAME_CFG[game].priority === 1 ? "CLEAN" : "LOW CROWD"}</span></div>`;
       row.querySelector(".line-check").addEventListener("click", (e) => {
         e.stopPropagation();
         row.classList.toggle("checked");
@@ -1058,10 +1211,104 @@
     }
   }
 
+  // ---- Other Lottos (lower priority): Saturday X Lotto, Powerball, Set for Life ----
+  let otherLines = [], otherPbs = null;
+  const OTHER_DEFAULT_GAMES = { saturday: 6, powerball: 8, setforlife: 2 };
+  const OTHER_LINKS = {
+    saturday:   ["https://www.thelott.com/saturday-lotto/play", "https://play.lotterywest.wa.gov.au/games/saturday-lotto"],
+    powerball:  ["https://www.thelott.com/powerball/play", "https://play.lotterywest.wa.gov.au/games/powerball"],
+    setforlife: ["https://www.thelott.com/set-for-life/play", "https://play.lotterywest.wa.gov.au/games/set-for-life"],
+  };
+  const OTHER_SLIP_NOTES = {
+    saturday: "Validated on 467 unseen Saturday draws: 32–45 is the least-shared range. Same 6-of-45 grid as Weekday Windfall.",
+    powerball: "The main barrel stops at 35, so birthday numbers can't be avoided — this is a generic anti-crowding prior, not a validated edge. Powerball numbers are spread over the 8 least-picked of 1–20 (1, 2, 16, 17 least; avoid 7, 11, 13).",
+    setforlife: "Validated on 2,022 unseen draws: 32–44 is the least-shared range. Minimum entry is 2 games × 7 draws.",
+  };
+  function powerballRtpWa(jpM) {
+    const j = Math.min(Math.max(jpM, PB_CURVE[0][0]), PB_CURVE[PB_CURVE.length - 1][0]);
+    for (let i = 1; i < PB_CURVE.length; i++) {
+      const [j0, r0] = PB_CURVE[i - 1], [j1, r1] = PB_CURVE[i];
+      if (j <= j1) return r0 + (r1 - r0) * (j - j0) / (j1 - j0);
+    }
+    return PB_CURVE[PB_CURVE.length - 1][1];
+  }
+  function pickPowerballs(n) {
+    const out = [];
+    while (out.length < n) out.push(...sampleWithoutReplacement(PB_BEST_POWERBALLS, PB_BEST_POWERBALLS.length));
+    return out.slice(0, n);
+  }
+  function otherGameCount() {
+    const game = document.getElementById("other-game").value;
+    const min = game === "setforlife" ? 2 : 1;
+    return Math.max(min, Math.min(18, parseInt(document.getElementById("other-games").value, 10) || OTHER_DEFAULT_GAMES[game]));
+  }
+  function updateOtherMetrics() {
+    const game = document.getElementById("other-game").value;
+    const market = document.getElementById("other-market").value;
+    const n = otherGameCount();
+    const pr = OTHER_PRICE[game];
+    const perGame = pr[market];
+    document.getElementById("other-draw-field").style.display = game === "saturday" ? "" : "none";
+    document.getElementById("other-jp-field").style.display = game === "powerball" ? "" : "none";
+    document.getElementById("other-link-sa").href = OTHER_LINKS[game][0];
+    document.getElementById("other-link-wa").href = OTHER_LINKS[game][1];
+    document.getElementById("other-slip-title").textContent = `Playslip Preview (1–${GAME_CFG[game].max})`;
+    document.getElementById("other-slip-note").textContent = OTHER_SLIP_NOTES[game];
+
+    let rtp, sub, head, body;
+    if (game === "saturday") {
+      const kind = document.getElementById("other-draw").value;
+      const sc = SAT_SCENARIOS[market][kind];
+      rtp = sc.smart;
+      sub = `QP: ${sc.qp.toFixed(1)}% • Birthdays: ${sc.bday.toFixed(1)}%`;
+      head = kind === "regular" ? "HOLD — NORMAL SATURDAY" : "LOWER PRIORITY (NOT +EV)";
+      body = kind === "regular"
+        ? `Only ~${rtp.toFixed(1)}% back per $1 even with smart 32–45 lines. Skip normal Saturdays.`
+        : `~${rtp.toFixed(1)}% back per $1 with smart 32–45 lines — the best X Lotto gets (model validated to $30M), but still well under Oz Lotto $90M+ and Windfall promo weeks.`;
+    } else if (game === "powerball") {
+      const jp = parseFloat(document.getElementById("other-jp").value) || 50;
+      document.getElementById("other-jp-lbl").textContent = `$${jp}M`;
+      rtp = powerballRtpWa(jp) * 1.5625 / perGame;
+      sub = "QuickPick model • number choice moves this ~1–8% at most";
+      head = "VALUE TRAP — SKIP";
+      body = `~${rtp.toFixed(1)}% back per $1 at $${jp}M. Powerball never gets above ~67% even at $200M, because sales and Division 1 sharing explode.`;
+    } else {
+      const sc = SFL_SCENARIOS[market];
+      rtp = sc.smartPv;
+      sub = `Nominal: ${sc.smartNominal.toFixed(1)}% • QP: ${sc.qpPv.toFixed(1)}% • Birthdays: ${sc.bdayPv.toFixed(1)}%`;
+      head = "HOLD — NEVER IMPROVES";
+      body = `~${rtp.toFixed(1)}% back per $1 at present value (the $20k/month is paid over 20 years). Fixed prizes: no jackpot or promo window to wait for.`;
+    }
+    const draws = game === "setforlife" ? 7 : 1;
+    document.getElementById("other-kpi-rtp").textContent = `${rtp.toFixed(1)}%`;
+    document.getElementById("other-kpi-qp").textContent = sub;
+    document.getElementById("other-kpi-cost").textContent = `~$${(n * draws * perGame).toFixed(2)}`;
+    document.getElementById("other-kpi-price").textContent = `${market === "wa" ? "WA" : "SA"} $${perGame.toFixed(3)}/g${draws > 1 ? "/draw" : ""} (${market === "wa" ? pr.waNote : pr.saNote})`;
+    document.getElementById("other-kpi-gap").textContent = `−${(90 - rtp).toFixed(0)} pts`;
+    const vEl = document.getElementById("other-verdict");
+    vEl.className = "verdict hold";
+    vEl.innerHTML = `<div class="v-head"><span>${head}</span><span>${rtp.toFixed(1)}% (${market === "wa" ? "WA" : "SA"})</span></div><div class="v-body">${body}</div>`;
+  }
+  function regenOther() {
+    const game = document.getElementById("other-game").value;
+    const n = otherGameCount();
+    otherLines = generateLines(game, n);
+    otherPbs = game === "powerball" ? pickPowerballs(otherLines.length) : null;
+    renderLines(document.getElementById("other-lines"), otherLines, game, document.getElementById("other-slip"), document.getElementById("other-slip-label"), otherPbs);
+    updateOtherMetrics();
+  }
+  function selectOtherGame(game, opts = {}) {
+    document.getElementById("other-game").value = game;
+    document.getElementById("other-games").value = OTHER_DEFAULT_GAMES[game];
+    if (opts.drawType) document.getElementById("other-draw").value = opts.drawType;
+    if (opts.jackpotM) document.getElementById("other-jp").value = Math.min(200, Math.max(5, Math.round(opts.jackpotM)));
+    regenOther();
+  }
+
   let auditSet = new Set([34, 38, 39, 41, 43, 46, 47]);
   function updateAudit(fromInput = false) {
     const game = document.getElementById("audit-game").value;
-    const need = game === "oz" ? 7 : 6, maxBall = game === "oz" ? 47 : 45;
+    const need = GAME_CFG[game].k, maxBall = GAME_CFG[game].max;
     const inputEl = document.getElementById("audit-input");
     if (fromInput) {
       const nums = (inputEl.value.match(/\d+/g) || []).map(Number).filter(b => b >= 1 && b <= maxBall);
@@ -1089,9 +1336,9 @@
     const info = inspectLine([...auditSet], game);
     if (info.pass) {
       vEl.className = "verdict buy";
-      vEl.innerHTML = `<div class="v-head"><span>CLEAN LINE — GOOD TO GO</span><span>0 traps</span></div><div class="v-body">No birthdays, no vertical columns, good adjacent pair(s).</div>`;
+      vEl.innerHTML = `<div class="v-head"><span>CLEAN LINE — GOOD TO GO</span><span>0 traps</span></div><div class="v-body">${game === "powerball" ? "No super-crowded numbers, no vertical columns, good adjacent pair(s)." : "No birthdays, no vertical columns, good adjacent pair(s)."}</div>`;
       listEl.innerHTML = `
-        <li class="good">&#10003; All ${need} numbers in 32–${maxBall} (dodges birthday crowds)</li>
+        <li class="good">&#10003; ${game === "powerball" ? "None of the 12 most over-picked numbers (birthdays can't be avoided in 1–35)" : `All ${need} numbers in 32–${maxBall} (dodges birthday crowds)`}</li>
         ${game === "oz" ? `<li class="good">&#10003; Includes 46/47 sweet spot (${info.anchors.join(", ")})</li>` : ""}
         <li class="good">&#10003; Adjacent pair(s): ${info.adj.map(p => p.join("-")).join(", ")} (humans skip these!)</li>
         <li class="good">&#10003; Zero vertical playslip columns</li>`;
@@ -1104,8 +1351,8 @@
     }
   }
 
-  function copyLines(label, lines, btn) {
-    const txt = `Degenerate Lottery Generator — ${label}:\n` + lines.map((l, i) => `G${i + 1}: ${l.join(" - ")}`).join("\n");
+  function copyLines(label, lines, btn, powerballs) {
+    const txt = `Degenerate Lottery Generator — ${label}:\n` + lines.map((l, i) => `G${i + 1}: ${l.join(" - ")}${powerballs ? ` | PB ${powerballs[i]}` : ""}`).join("\n");
     navigator.clipboard.writeText(txt).then(() => {
       const orig = btn.textContent;
       btn.textContent = "Copied!";
@@ -1162,7 +1409,7 @@
         if (!raw) return [];
         const out = [];
         for (const row of raw.split(/\r?\n/)) {
-          const cleaned = row.replace(/^\s*G\d+\s*[:|\-)]?\s*/i, "");
+          const cleaned = row.replace(/^\s*G\d+\s*[:|\-)]?\s*/i, "").replace(/\|?\s*PB\s*\d+\s*$/i, "");
           const nums = (cleaned.match(/\b([1-9]|[1-3]\d|4[0-7])\b/g) || []).map(Number);
           const uniq = [...new Set(nums)];
           if (uniq.length === 6 || uniq.length === 7) out.push(uniq);
@@ -1244,7 +1491,7 @@
               if (map.has(num)) { dup = true; break; }
               map.set(num, e);
             }
-            if (!dup && map.size >= 44 && map.size <= 47) {
+            if (!dup && map.size >= 35 && map.size <= 47) {
               if (!seenRoots.has(cur)) { seenRoots.add(cur); grids.push({ root: cur, map }); }
               break;
             }
@@ -1386,6 +1633,37 @@
         tbody.appendChild(tr);
       }
 
+      const otherBody = document.getElementById("radar-other-tbody");
+      otherBody.innerHTML = "";
+      const others = Array.isArray(data.other_games) ? data.other_games : [];
+      document.getElementById("radar-other-wrap").style.display = others.length ? "" : "none";
+      for (const og of others) {
+        if (!GAME_CFG[og.game]) continue;
+        const tr = document.createElement("tr");
+        tr.className = "clickable-row";
+        const cells = [og.date_pretty || og.date, og.game_label, `#${og.draw_number}`, og.jackpot_text, "", og.reason];
+        cells.forEach((txt, i) => {
+          const td = document.createElement("td");
+          if (i === 4) {
+            const b = document.createElement("span");
+            b.className = "badge low";
+            b.textContent = `~${Math.round(og.rtp_sa_pct)}% SA`;
+            td.appendChild(b);
+          } else {
+            td.textContent = txt;
+            if (i === 0 || i === 3) td.style.fontWeight = "700";
+            if (i < 2) td.style.whiteSpace = "nowrap";
+            if (i === 5) td.style.color = "var(--muted)";
+          }
+          tr.appendChild(td);
+        });
+        tr.addEventListener("click", () => {
+          switchTab("other");
+          selectOtherGame(og.game, { drawType: og.draw_type, jackpotM: og.jackpot_m });
+        });
+        otherBody.appendChild(tr);
+      }
+
       document.getElementById("radar-lucky-note").innerHTML =
         `Lucky Lotteries (available in SA!): <a href="${data.lucky_lotteries_note.url}" target="_blank" rel="noopener">Check The Lott</a> — only lottery that crosses +EV (Mega ≥ $37M @ $5.70 / $35M @ $5.50; Super ≥ $29M @ $2.30 / $27.5M @ $2.20).`;
       document.getElementById("radar-updated").textContent = `Updated every 6h • Last check: ${data.generated_at_utc}`;
@@ -1445,11 +1723,20 @@
     c.classList.add("active"); document.getElementById("lucky-jp").value = c.dataset.ljp; updateLucky();
   }));
 
+  document.getElementById("other-gen-btn").addEventListener("click", regenOther);
+  document.getElementById("other-copy-btn").addEventListener("click", e =>
+    copyLines(GAME_CFG[document.getElementById("other-game").value].label, otherLines, e.target, otherPbs));
+  document.getElementById("other-game").addEventListener("change", e => selectOtherGame(e.target.value));
+  document.getElementById("other-games").addEventListener("change", regenOther);
+  document.getElementById("other-draw").addEventListener("change", updateOtherMetrics);
+  document.getElementById("other-jp").addEventListener("input", updateOtherMetrics);
+  document.getElementById("other-market").addEventListener("change", updateOtherMetrics);
+
   document.getElementById("audit-game").addEventListener("change", () => updateAudit(false));
   document.getElementById("audit-input").addEventListener("input", () => updateAudit(true));
   document.getElementById("audit-clear").addEventListener("click", () => { auditSet.clear(); updateAudit(false); });
 
-  regenOz(); regenMed(); updateLucky(); updateAudit(false); loadRadar();
+  regenOz(); regenMed(); updateLucky(); regenOther(); updateAudit(false); loadRadar();
 })();
 </script>
 </body>

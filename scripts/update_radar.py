@@ -1,22 +1,11 @@
 #!/usr/bin/env python3
 """
-Degenerate Lottery Generator — Live HOLD / BUY Radar & Wait-Until-X Forecast.
+Degenerate Lottery Generator — Standalone Live HOLD / OPTIONAL / BUY Radar (GitHub Actions).
 
-Fetches official live data from Lotterywest's public JSON API
-(https://www.lotterywest.wa.gov.au/api/games) and outputs a clear HOLD or BUY
-verdict for the next 14 days — plus an explicit `wait_until` date when the
-earliest possible BUY lies outside the 14-day window:
-  - Oz Lotto (Tue): BUY at >= $90M regular (or >= $73M with +30% Prize Boost).
-    If below $90M, projects forward along Australia's standard rollover ladder
-    ($4M -> $10M -> $15M -> $20M -> $30M -> $40M -> $50M -> $70M -> $90M) to find
-    the earliest possible BUY date.
-  - Millionaire Medley (Mon/Wed/Fri): Auto-detects active Promo Weeks (Double Win
-    Day / Cashcade) from Monday/Wednesday Div 4-6 payouts (100% Mon->Wed & 91% Fri).
-  - Lucky Lotteries (Non-WA / The Lott): Break-even triggers ($37M+ Mega / $29.5M+ Super).
-
-Usage:
-  python3 src/radar_check.py
-  python3 src/radar_check.py --out web/radar.json
+Mirrors src/radar_check.py in junglej1m/lott with zero external data-file dependencies so the
+6-hourly GitHub Action in junglej1m/lott-app updates radar.json cleanly with:
+  - Priority 1: Oz Lotto, Weekday Windfall / Millionaire Medley, Lucky Lotteries (drive signal & alerts)
+  - Priority 2: Saturday X Lotto, Powerball, Set for Life under `other_games` (never alter signal)
 """
 
 import argparse
@@ -27,9 +16,56 @@ import urllib.request
 
 LOTTERYWEST_API = "https://www.lotterywest.wa.gov.au/api/games"
 
+# Validated out-of-sample / sales-curve constants matching src/game_plan_2_generator.py
+SATURDAY_SA_PER_GAME = 17.20 / 18.0
+SATURDAY_WA_PER_GAME = 0.95
+SATURDAY_SCENARIOS = {
+    "regular":   {"smart_wa": 52.7, "qp_wa": 46.3},
+    "superdraw": {"smart_wa": 67.4, "qp_wa": 59.5},
+    "megadraw":  {"smart_wa": 67.3, "qp_wa": 59.4},
+}
+
+POWERBALL_SA_PER_GAME = 28.30 / 18.0
+POWERBALL_WA_PER_GAME = 1.5625
+POWERBALL_CURVE = [
+    (5, 34.5), (10, 36.6), (20, 40.7), (30, 44.4),
+    (50, 51.0), (70, 56.3), (100, 62.1), (150, 66.7), (200, 67.1),
+]
+
+SETFORLIFE_SA_PER_GAME_DAY = 11.00 / 14.0
+SETFORLIFE_WA_PER_GAME_DAY = 0.775
+SETFORLIFE_SMART_PV_WA = 51.4
+
+
+def estimate_saturday_ev(draw_type: str = "regular", state: str = "sa") -> dict:
+    row = SATURDAY_SCENARIOS[draw_type]
+    scale = 1.0 if state == "wa" else SATURDAY_WA_PER_GAME / SATURDAY_SA_PER_GAME
+    return {
+        "smart_rtp_pct": round(row["smart_wa"] * scale, 1),
+        "qp_rtp_pct": round(row["qp_wa"] * scale, 1),
+    }
+
+
+def estimate_powerball_ev(jackpot_m: float, state: str = "sa") -> dict:
+    j = min(max(jackpot_m, POWERBALL_CURVE[0][0]), POWERBALL_CURVE[-1][0])
+    rtp_wa = POWERBALL_CURVE[-1][1]
+    for (j0, r0), (j1, r1) in zip(POWERBALL_CURVE, POWERBALL_CURVE[1:]):
+        if j0 <= j <= j1:
+            rtp_wa = r0 + (r1 - r0) * (j - j0) / (j1 - j0)
+            break
+    price = POWERBALL_WA_PER_GAME if state == "wa" else POWERBALL_SA_PER_GAME
+    return {
+        "qp_rtp_pct": round(rtp_wa * POWERBALL_WA_PER_GAME / price, 1),
+        "peak_rtp_pct": round(POWERBALL_CURVE[-1][1] * POWERBALL_WA_PER_GAME / price, 1),
+    }
+
+
+def estimate_setforlife_ev(state: str = "sa") -> dict:
+    scale = 1.0 if state == "wa" else SETFORLIFE_WA_PER_GAME_DAY / SETFORLIFE_SA_PER_GAME_DAY
+    return {"smart_pv_rtp_pct": round(SETFORLIFE_SMART_PV_WA * scale, 1)}
+
 
 def project_next_oz_jackpot_m(current_m: float) -> float:
-    """Typical Australian Oz Lotto rollover ladder ($M) after an unwon draw."""
     if current_m < 10:
         return 10.0
     if current_m < 15:
@@ -61,7 +97,6 @@ def parse_iso_date(iso_str: str) -> datetime.date:
 
 
 def detect_medley_promo_from_result(result_row: dict) -> dict:
-    """Detect Medley promo draw from live Div 4-6 payouts (normal Div4 ~$25-33, Div6 ~$10-15; promo ~1.8x-2.3x)."""
     divs = result_row.get("divisions") or {}
     d4 = float((divs.get("4") or {}).get("each") or 0.0)
     d5 = float((divs.get("5") or {}).get("each") or 0.0)
@@ -78,7 +113,6 @@ def detect_medley_promo_from_result(result_row: dict) -> dict:
 
 
 def project_earliest_oz_buy(start_date: datetime.date, start_jp_m: float, start_draw_num: int) -> dict:
-    """Project week-by-week along the Oz Lotto rollover ladder until jackpot >= $90M."""
     d, jp, num = start_date, start_jp_m, start_draw_num
     steps = 0
     while jp < 90.0 and steps < 12:
@@ -96,6 +130,70 @@ def project_earliest_oz_buy(start_date: datetime.date, start_jp_m: float, start_
     }
 
 
+def saturday_draw_type(jackpot_m: float) -> str:
+    if jackpot_m >= 30.0:
+        return "megadraw"
+    if jackpot_m >= 20.0:
+        return "superdraw"
+    return "regular"
+
+
+def build_other_games(games_data: dict) -> list:
+    out = []
+
+    def upcoming(gid):
+        up = (games_data.get(gid) or {}).get("upcoming_draw") or {}
+        if not up.get("draw_close"):
+            return None
+        d = parse_iso_date(up["draw_close"])
+        jp_m = round(float(up.get("jackpot") or 0) / 1e6, 2)
+        return up, d, jp_m
+
+    def row(game, label, up, d, jp_m, sa_pct, wa_pct, basis, note, extra=None):
+        r = {
+            "game": game, "game_label": label, "priority": 2,
+            "date": d.isoformat(), "date_pretty": d.strftime("%a %-d %b"),
+            "draw_number": int(up["draw_number"]),
+            "jackpot_m": jp_m, "jackpot_text": up.get("jackpot_text") or f"${jp_m:g}M",
+            "status": "LOW PRIORITY", "meets_criteria": False,
+            "rtp_sa_pct": sa_pct, "rtp_wa_pct": wa_pct, "rtp_basis": basis, "reason": note,
+        }
+        r.update(extra or {})
+        out.append(r)
+
+    sat = upcoming("5127")
+    if sat:
+        up, d, jp_m = sat
+        kind = saturday_draw_type(jp_m)
+        sa, wa = estimate_saturday_ev(kind, "sa"), estimate_saturday_ev(kind, "wa")
+        note = (
+            f"Normal Saturday: ~{sa['smart_rtp_pct']:.0f}% back per $1 with smart 32–45 lines (skip)."
+            if kind == "regular" else
+            f"{kind.capitalize()}: ~{sa['smart_rtp_pct']:.0f}% with smart 32–45 lines (~{sa['qp_rtp_pct']:.0f}% QuickPick) — "
+            "the best X Lotto gets, still below Oz Lotto $90M+ and Windfall promo weeks."
+            + (" (Model validated to $30M.)" if jp_m > 30.0 else "")
+        )
+        row("saturday", "Saturday X Lotto", up, d, jp_m, sa["smart_rtp_pct"], wa["smart_rtp_pct"],
+            "smart 32-45 lines, validated out-of-sample", note, {"draw_type": kind})
+
+    pb = upcoming("5132")
+    if pb:
+        up, d, jp_m = pb
+        sa, wa = estimate_powerball_ev(jp_m, "sa"), estimate_powerball_ev(jp_m, "wa")
+        row("powerball", "Powerball", up, d, jp_m, sa["qp_rtp_pct"], wa["qp_rtp_pct"], "QuickPick sales-curve model",
+            f"Value trap: ~{sa['qp_rtp_pct']:.0f}% at ${jp_m:g}M and never above ~{sa['peak_rtp_pct']:.0f}% even at $200M.")
+
+    sfl = upcoming("5237")
+    if sfl:
+        up, d, jp_m = sfl
+        sa, wa = estimate_setforlife_ev("sa"), estimate_setforlife_ev("wa")
+        row("setforlife", "Set for Life", up, d, jp_m, sa["smart_pv_rtp_pct"], wa["smart_pv_rtp_pct"],
+            "smart 32-44 lines, 4% present value, validated out-of-sample",
+            f"Fixed prizes: ~{sa['smart_pv_rtp_pct']:.0f}% every day (present value) — no jackpot or promo window to wait for.")
+
+    return out
+
+
 def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> dict:
     if now_utc is None:
         now_utc = datetime.datetime.now(datetime.timezone.utc)
@@ -104,7 +202,6 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
 
     events = []
 
-    # 1. OZ LOTTO (ID 5130) — Tuesdays
     oz = games_data["5130"]
     oz_up = oz["upcoming_draw"]
     oz_date = parse_iso_date(oz_up["draw_close"])
@@ -117,7 +214,6 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
     while cur_date <= horizon:
         is_confirmed = (step_idx == 0)
         if cur_jp >= 90.0:
-            # M7: $90M-$100M Oz Lotto is ~87-91% SA / ~90-94% WA (NOT +EV) -> label OPTIONAL, never BUY!
             status = "OPTIONAL"
             reason = f"${cur_jp:g}M reaches the $90M+ least-bad Oz Lotto zone (~87–91% SA / ~90–94% WA via brother; still NOT +EV)."
         else:
@@ -133,6 +229,7 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
             "date_pretty": cur_date.strftime("%a %-d %b"),
             "weekday": cur_date.strftime("%a"),
             "game": "oz",
+            "priority": 1,
             "game_label": "Oz Lotto",
             "draw_number": cur_num,
             "confirmed": is_confirmed,
@@ -147,7 +244,6 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
         cur_num += 1
         step_idx += 1
 
-    # 2. MILLIONAIRE MEDLEY (ID 5303) — Mon / Wed / Fri
     med = games_data["5303"]
     med_up = med["upcoming_draw"]
     med_next_date = parse_iso_date(med_up["draw_close"])
@@ -170,7 +266,6 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
         iso_wk = cur_date.isocalendar()[:2]
         wd = cur_date.strftime("%a")
         if iso_wk == active_week_iso and same_week_promos:
-            # M7: Promo week median is ~82.2% SA / ~83.2% WA (NOT +EV) -> label OPTIONAL, never BUY!
             status = "OPTIONAL"
             reason = f"Promo week confirmed ({same_week_promos[0]['draw_date']} Div 4 = ${same_week_promos[0]['div4_each']:.2f}) — ~82% SA / ~83% WA median (10th–90th: 73–92%, NOT +EV)."
         elif iso_wk == active_week_iso and same_week_checked and wd in ("Wed", "Fri"):
@@ -185,6 +280,7 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
             "date_pretty": cur_date.strftime("%a %-d %b"),
             "weekday": wd,
             "game": "medley",
+            "priority": 1,
             "game_label": "Weekday Windfall / Medley",
             "draw_number": cur_num,
             "confirmed": cur_date == med_next_date,
@@ -198,7 +294,6 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
         cur_date += datetime.timedelta(days=delta)
         cur_num += 1
 
-    # 3. Context Watch (Hard Skip Reminders)
     context_skip = []
     for gid, label in (("5132", "Powerball"), ("5127", "Saturday Lotto")):
         g = games_data.get(gid) or {}
@@ -271,37 +366,27 @@ def build_radar_payload(games_data: dict, now_utc: datetime.datetime = None) -> 
             "message": "Available in SA via The Lott (not in WA Lotterywest API). Only lottery that can cross +EV: BUY only if Mega >= $37M ($5.70) / $35M ($5.50) or Super >= $29M ($2.30) / $27.5M ($2.20).",
             "url": "https://www.thelott.com/lucky-lotteries",
         },
+        "priority_order": ["lucky", "oz", "medley", "saturday", "powerball", "setforlife"],
         "events_14d": events,
+        "other_games": build_other_games(games_data),
         "context_skip": context_skip,
     }
 
 
-def print_report(payload: dict):
-    print(f"=== DEGENERATE LOTTERY GENERATOR — LIVE RADAR ({payload['horizon_start']} -> {payload['horizon_end']}) ===")
-    print(f"  SIGNAL  : {payload['signal']}")
-    print(f"  VERDICT : {payload['overall_verdict']}")
-    print(f"  DETAIL  : {payload['wait_until']['detail']}\n")
-
-    print(f"  {'Date':<14} {'Game':<20} {'Draw':>6}  {'Jackpot':<16} {'Call':<6} Note")
-    print("  " + "-" * 92)
-    for e in payload["events_14d"]:
-        print(f"  {e['date_pretty']:<14} {e['game_label']:<20} #{e['draw_number']:<5}  {e['jackpot_text']:<16} {e['status']:<6} {e['reason']}")
-
-
 def main():
     ap = argparse.ArgumentParser(description="Degenerate Lottery Generator — Live HOLD/BUY radar.")
-    ap.add_argument("--out", type=str, default=None, help="Optional JSON output path (e.g. web/radar.json)")
+    ap.add_argument("--out", type=str, default=None, help="Optional JSON output path (e.g. radar.json)")
     args = ap.parse_args()
 
     games_data = fetch_lotterywest_games()
     payload = build_radar_payload(games_data)
-    print_report(payload)
+    print(f"SIGNAL={payload['signal']} | VERDICT={payload['overall_verdict']} | OTHER_GAMES={len(payload['other_games'])}")
 
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, "w") as f:
             json.dump(payload, f, indent=2)
-        print(f"\nWrote {args.out}")
+        print(f"Wrote {args.out}")
 
 
 if __name__ == "__main__":

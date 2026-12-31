@@ -28,12 +28,31 @@
     }
     if (p.includes("saturday") && (p.includes("/play") || location.hostname.includes("lotterywest"))) {
       return {
-        id: "sat", key: "medley", label: "Saturday X Lotto (6/45)", k: 6, maxBall: 45,
+        id: "sat", key: "saturday", label: "Saturday X Lotto (6/45) • lower priority", k: 6, maxBall: 45,
         presets: [
           { n: 6, label: "6g ($5.75 SA)" },
           { n: 4, label: "4g ($3.85 SA)" },
         ],
         defaultN: 6,
+      };
+    }
+    if (p.includes("powerball") && (p.includes("/play") || location.hostname.includes("lotterywest"))) {
+      return {
+        id: "pb", key: "powerball", label: "Powerball (7/35 + PB) • lower priority", k: 7, maxBall: 35, hasPowerball: true,
+        presets: [
+          { n: 8, label: "8g ($12.60 SA)" },
+          { n: 4, label: "4g ($6.25 WA)" },
+        ],
+        defaultN: 8,
+      };
+    }
+    if (p.includes("set-for-life") && (p.includes("/play") || location.hostname.includes("lotterywest"))) {
+      return {
+        id: "sfl", key: "setforlife", label: "Set for Life (7/44) • lower priority", k: 7, maxBall: 44,
+        presets: [
+          { n: 2, label: "2g × 7d ($11.00 SA)" },
+        ],
+        defaultN: 2,
       };
     }
     return null;
@@ -43,6 +62,19 @@
   const OVERCROWDED = new Set([1, 3, 5, 7, 8, 9, 11, 12, 13, 19, 21, 27]);
   const OZ_WEIGHTS = {16:0.985,26:0.992,28:0.995,30:0.998,32:0.966,33:0.993,34:0.97,35:0.99,36:0.945,37:0.969,38:0.947,39:0.933,40:0.944,41:0.932,42:0.962,43:0.945,44:0.941,45:0.978,46:0.831,47:0.836};
   const MED_WEIGHTS = {30:0.93,31:0.94,32:0.852,33:0.89,34:0.844,35:0.89,36:0.86,37:0.812,38:0.82,39:0.78,40:0.868,41:0.788,42:0.836,43:0.804,44:0.796,45:0.828};
+
+  // Lower-priority games (mirrors NUMBER_GAMES in src/game_plan_2_generator.py)
+  const SAT_WEIGHTS = {30:1.08,31:1.08,32:0.836,33:0.89,34:0.844,35:0.89,36:0.868,37:0.828,38:0.812,39:0.78,40:0.86,41:0.788,42:0.82,43:0.804,44:0.796,45:0.852};
+  const PB_WEIGHTS = {2:1.05,4:1.05,6:1.05,10:1.05,14:1.0,15:1.0,16:1.0,17:1.0,18:1.0,20:1.0,22:0.97,23:1.0,24:0.97,25:0.97,26:0.97,28:0.97,29:0.97,30:0.97,31:0.97,32:0.9,33:0.9,34:0.9,35:0.9};
+  const SFL_WEIGHTS = {24:1.08,25:1.08,26:1.08,28:1.08,29:1.08,30:1.08,31:1.08,32:0.86,33:0.89,34:0.836,35:0.844,36:0.852,37:0.868,38:0.788,39:0.78,40:0.82,41:0.804,42:0.812,43:0.796,44:0.828};
+  const PB_BEST_POWERBALLS = [1, 2, 16, 17, 6, 14, 4, 10];  // 8 least-picked of 1-20
+  const GEN_CFG = {
+    oz:         { k: 7, weights: OZ_WEIGHTS, bdayCap: 2 },
+    medley:     { k: 6, weights: MED_WEIGHTS, bdayCap: 2 },
+    saturday:   { k: 6, weights: SAT_WEIGHTS, bdayCap: 2 },
+    powerball:  { k: 7, weights: PB_WEIGHTS, bdayCap: null },  // 1-35 barrel: birthdays unavoidable
+    setforlife: { k: 7, weights: SFL_WEIGHTS, bdayCap: 2 },
+  };
 
   function randInt(max) {
     const buf = new Uint32Array(1);
@@ -87,8 +119,8 @@
   }
   function generateLines(gameKey, nGames) {
     const isOz = gameKey === "oz";
-    const k = isOz ? 7 : 6;
-    const weights = isOz ? OZ_WEIGHTS : MED_WEIGHTS;
+    const cfg = GEN_CFG[gameKey];
+    const k = cfg.k, weights = cfg.weights, capB = cfg.bdayCap;
     const pool = Object.keys(weights).map(Number).sort((a, b) => a - b);
     const chosen = [], chosenKeys = new Set(), usage = {};
     for (const b of pool) usage[b] = 0;
@@ -99,7 +131,8 @@
         const key = line.join(",");
         if (chosenKeys.has(key) || cands.has(key)) continue;
         const st = lineStats(line);
-        if (st.maxRun >= 4 || st.maxAp >= 5 || st.over > 0 || st.bdays > 2) continue;
+        if (st.maxRun >= 4 || st.maxAp >= 5 || st.over > 0) continue;
+        if (capB !== null && st.bdays > capB) continue;
         let maxOv = 0, sqOv = 0;
         for (const prev of chosen) {
           let ov = 0;
@@ -109,7 +142,7 @@
         }
         const cost =
           line.reduce((a, b) => a + weights[b], 0) * 16.0 +
-          st.bdays * 4.0 + st.cols * 2.5 + st.diag * 0.8 + st.gapEnt * 1.2 +
+          (capB === null ? 0 : st.bdays * 4.0) + st.cols * 2.5 + st.diag * 0.8 + st.gapEnt * 1.2 +
           (st.adj >= 1 && st.adj <= 2 ? -1.2 : 0) +
           (isOz && st.anchor ? -1.0 : 0) +
           line.reduce((a, b) => a + usage[b] * usage[b], 0) * 2.5 +
@@ -129,10 +162,17 @@
     return chosen.map(s => [...s].sort((a, b) => a - b));
   }
 
+  function pickPowerballs(n) {
+    const out = [];
+    while (out.length < n) out.push(...sample(PB_BEST_POWERBALLS, PB_BEST_POWERBALLS.length));
+    return out.slice(0, n);
+  }
+
   function parseClipboardLines(txt, expectedK, maxBall) {
     const out = [];
     for (const raw of (txt || "").split(/\r?\n/)) {
-      const cleaned = raw.replace(/^\s*(?:G|Game)\s*\d+\s*[:\-.]?\s*/i, "");
+      // The "| PB n" suffix on copied Powerball lines is not a main number
+      const cleaned = raw.replace(/^\s*(?:G|Game)\s*\d+\s*[:\-.]?\s*/i, "").replace(/\|?\s*PB\s*\d+\s*$/i, "");
       const nums = (cleaned.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= maxBall);
       const uniq = [...new Set(nums)];
       if (uniq.length === expectedK) out.push(uniq.sort((a, b) => a - b));
@@ -201,12 +241,14 @@
       if (!rowEl) throw new Error(`Game row ${gNum} not found in playslip.`);
 
       // Scope strictly to THIS row's .number-grid!
+      // Main numbers only: use the row's FIRST grid (a Powerball row may hold a second grid for the Powerball)
       const btnMap = new Map();
-      rowEl.querySelectorAll(".number-grid button").forEach(b => {
+      const mainGrid = rowEl.querySelector(".number-grid");
+      (mainGrid || rowEl).querySelectorAll(mainGrid ? "button" : ".number-grid button").forEach(b => {
         const t = (b.innerText || "").trim();
-        if (/^\d+$/.test(t)) btnMap.set(Number(t), b);
+        if (/^\d+$/.test(t) && !btnMap.has(Number(t))) btnMap.set(Number(t), b);
       });
-      if (btnMap.size < 40) throw new Error(`Number grid missing inside Game ${gNum}.`);
+      if (btnMap.size < 35) throw new Error(`Number grid missing inside Game ${gNum}.`);
 
       const want = new Set(lines[idx]);
       for (const [num, btn] of btnMap.entries()) {
@@ -238,7 +280,7 @@
     const els = [...document.querySelectorAll('button,[role="button"],label')].filter(e => isVis(e) && /^([1-9]|[1-3]\d|4[0-7])$/.test((e.innerText || "").trim()));
     const map = new Map();
     for (const e of els) { const n = Number(e.innerText.trim()); if (!map.has(n)) map.set(n, e); }
-    if (map.size < 44) throw new Error("Switch to Marked / Pick Your Own Numbers first.");
+    if (map.size < 35) throw new Error("Switch to Marked / Pick Your Own Numbers first.");
     setStatus("Filling visible game grid...");
     for (const num of lines[0]) { map.get(num)?.click(); await sleep(45); }
     setStatus("Filled Game 1! Switch to next game & click again.");
@@ -402,6 +444,7 @@
 
     let selectedN = GAME.defaultN;
     let lastLines = [];
+    let lastPbs = null;
     const chipsEl = shadowRoot.getElementById("chips");
     const statusEl = shadowRoot.getElementById("status");
     const linesEl = shadowRoot.getElementById("lines");
@@ -438,7 +481,8 @@
       pasteBtn.disabled = true;
       try {
         lastLines = lines;
-        linesEl.textContent = lastLines.map((l, i) => `G${i + 1}: ${l.join(" - ")}`).join("\n");
+        lastPbs = GAME.hasPowerball ? pickPowerballs(lines.length) : null;
+        linesEl.textContent = lastLines.map((l, i) => `G${i + 1}: ${l.join(" - ")}${lastPbs ? ` | PB ${lastPbs[i]}` : ""}`).join("\n");
         linesEl.classList.add("show");
         copyBtn.disabled = false;
         if (location.hostname.includes("thelott.com")) {
@@ -446,6 +490,7 @@
         } else {
           await fillGenericGrid(lastLines, setStatus);
         }
+        if (lastPbs) setStatus(`${statusEl.textContent} Main numbers only — tap each Powerball (PB) yourself from the list above.`);
       } catch (err) {
         setStatus(err.message || String(err), true);
       } finally {
@@ -473,7 +518,7 @@
     });
 
     copyBtn.addEventListener("click", () => {
-      const txt = `Degenerate Lottery Generator — ${GAME.label}:\n` + lastLines.map((l, i) => `G${i + 1}: ${l.join(" - ")}`).join("\n");
+      const txt = `Degenerate Lottery Generator — ${GAME.label}:\n` + lastLines.map((l, i) => `G${i + 1}: ${l.join(" - ")}${lastPbs ? ` | PB ${lastPbs[i]}` : ""}`).join("\n");
       navigator.clipboard.writeText(txt).then(() => {
         const o = copyBtn.textContent;
         copyBtn.textContent = "Copied!";

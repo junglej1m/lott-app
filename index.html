@@ -647,17 +647,35 @@
             <label for="other-games">Games</label>
             <input id="other-games" type="number" min="1" max="18" value="6" style="width:82px">
           </div>
-          <div class="field" id="other-draw-field">
-            <label for="other-draw">Draw Type</label>
-            <select id="other-draw">
-              <option value="regular">Normal Saturday (~$5–6M)</option>
-              <option value="superdraw">Superdraw ($20M)</option>
-              <option value="megadraw">Megadraw ($30M+)</option>
-            </select>
+          <div class="field" id="other-sat-field">
+            <label for="other-sat-jp">Prize Pool: <strong id="other-sat-lbl" style="color:#fff">$6M (Normal)</strong></label>
+            <input id="other-sat-jp" type="range" min="4" max="50" step="1" value="6">
+            <div class="presets">
+              <button class="chip active" data-sat-jp="6">$6M</button>
+              <button class="chip" data-sat-jp="20">$20M Super</button>
+              <button class="chip" data-sat-jp="30">$30M Mega</button>
+              <button class="chip" data-sat-jp="40">$40M Mega</button>
+            </div>
           </div>
           <div class="field" id="other-jp-field" style="display:none;">
-            <label for="other-jp">Jackpot: <strong id="other-jp-lbl" style="color:#fff">$50M</strong></label>
+            <label for="other-jp">Prize Pool: <strong id="other-jp-lbl" style="color:#fff">$50M</strong></label>
             <input id="other-jp" type="range" min="5" max="200" step="1" value="50">
+            <div class="presets">
+              <button class="chip" data-pb-jp="10">$10M</button>
+              <button class="chip" data-pb-jp="40">$40M</button>
+              <button class="chip active" data-pb-jp="50">$50M</button>
+              <button class="chip" data-pb-jp="100">$100M</button>
+              <button class="chip" data-pb-jp="200">$200M</button>
+            </div>
+          </div>
+          <div class="field" id="other-sfl-field" style="display:none;">
+            <label for="other-sfl-disc">Div 1 Present Value (<strong id="other-sfl-lbl" style="color:#fff">$3.30M @ 4%</strong> — fixed $4.8M/20yr)</label>
+            <input id="other-sfl-disc" type="range" min="0" max="7" step="0.5" value="4">
+            <div class="presets">
+              <button class="chip" data-sfl-d="0">0% ($4.8M nom)</button>
+              <button class="chip active" data-sfl-d="4">4% ($3.3M PV)</button>
+              <button class="chip" data-sfl-d="6">6% ($2.8M PV)</button>
+            </div>
           </div>
           <div class="field">
             <label for="other-market">Market</label>
@@ -1237,6 +1255,21 @@
     while (out.length < n) out.push(...sampleWithoutReplacement(PB_BEST_POWERBALLS, PB_BEST_POWERBALLS.length));
     return out.slice(0, n);
   }
+  function saturdayRtp(jpM, market) {
+    const sc = SAT_SCENARIOS[market];
+    const interp = (key) => {
+      if (jpM <= 5.5) return sc.regular[key];
+      if (jpM < 20) return sc.regular[key] + (sc.superdraw[key] - sc.regular[key]) * (jpM - 5.5) / (20 - 5.5);
+      if (jpM < 30) return sc.superdraw[key] + (sc.megadraw[key] - sc.superdraw[key]) * (jpM - 20) / 10;
+      return sc.megadraw[key];
+    };
+    return { smart: interp("smart"), qp: interp("qp"), bday: interp("bday") };
+  }
+  function sflAnnuityPvFactor(annualRatePct) {
+    if (annualRatePct <= 0) return 1.0;
+    const rm = (annualRatePct / 100) / 12;
+    return ((1 - Math.pow(1 + rm, -240)) / rm) / 240;
+  }
   function otherGameCount() {
     const game = document.getElementById("other-game").value;
     const min = game === "setforlife" ? 2 : 1;
@@ -1248,8 +1281,9 @@
     const n = otherGameCount();
     const pr = OTHER_PRICE[game];
     const perGame = pr[market];
-    document.getElementById("other-draw-field").style.display = game === "saturday" ? "" : "none";
+    document.getElementById("other-sat-field").style.display = game === "saturday" ? "" : "none";
     document.getElementById("other-jp-field").style.display = game === "powerball" ? "" : "none";
+    document.getElementById("other-sfl-field").style.display = game === "setforlife" ? "" : "none";
     document.getElementById("other-link-sa").href = OTHER_LINKS[game][0];
     document.getElementById("other-link-wa").href = OTHER_LINKS[game][1];
     document.getElementById("other-slip-title").textContent = `Playslip Preview (1–${GAME_CFG[game].max})`;
@@ -1257,27 +1291,39 @@
 
     let rtp, sub, head, body;
     if (game === "saturday") {
-      const kind = document.getElementById("other-draw").value;
-      const sc = SAT_SCENARIOS[market][kind];
+      const jp = parseFloat(document.getElementById("other-sat-jp").value) || 6;
+      const tier = jp >= 30 ? "Megadraw" : (jp >= 20 ? "Superdraw" : "Normal");
+      document.getElementById("other-sat-lbl").textContent = `$${jp}M (${tier})`;
+      document.querySelectorAll("[data-sat-jp]").forEach(x => x.classList.toggle("active", Number(x.dataset.satJp) === jp));
+      const sc = saturdayRtp(jp, market);
       rtp = sc.smart;
       sub = `QP: ${sc.qp.toFixed(1)}% • Birthdays: ${sc.bday.toFixed(1)}%`;
-      head = kind === "regular" ? "HOLD — NORMAL SATURDAY" : "LOWER PRIORITY (NOT +EV)";
-      body = kind === "regular"
-        ? `Only ~${rtp.toFixed(1)}% back per $1 even with smart 32–45 lines. Skip normal Saturdays.`
-        : `~${rtp.toFixed(1)}% back per $1 with smart 32–45 lines — the best X Lotto gets (model validated to $30M), but still well under Oz Lotto $90M+ and Windfall promo weeks.`;
+      head = jp < 20 ? "HOLD — NORMAL SATURDAY" : "LOWER PRIORITY (NOT +EV)";
+      body = jp < 20
+        ? `Only ~${rtp.toFixed(1)}% back per $1 at $${jp}M even with smart 32–45 lines. Skip normal Saturdays.`
+        : `~${rtp.toFixed(1)}% back per $1 at $${jp}M with smart 32–45 lines — the best X Lotto gets${jp > 30 ? " (model validated to $30M; sales scale proportionally on $40M+ Megadraws)" : ""}, still well under Oz Lotto $90M+ and Windfall promo weeks.`;
     } else if (game === "powerball") {
       const jp = parseFloat(document.getElementById("other-jp").value) || 50;
       document.getElementById("other-jp-lbl").textContent = `$${jp}M`;
+      document.querySelectorAll("[data-pb-jp]").forEach(x => x.classList.toggle("active", Number(x.dataset.pbJp) === jp));
       rtp = powerballRtpWa(jp) * 1.5625 / perGame;
       sub = "QuickPick model • number choice moves this ~1–8% at most";
       head = "VALUE TRAP — SKIP";
       body = `~${rtp.toFixed(1)}% back per $1 at $${jp}M. Powerball never gets above ~67% even at $200M, because sales and Division 1 sharing explode.`;
     } else {
+      const disc = parseFloat(document.getElementById("other-sfl-disc").value);
+      const rate = Number.isNaN(disc) ? 4 : disc;
+      const pvF = sflAnnuityPvFactor(rate);
+      const pvM = 4.8 * pvF;
+      document.getElementById("other-sfl-lbl").textContent = `$${pvM.toFixed(2)}M @ ${rate}%`;
+      document.querySelectorAll("[data-sfl-d]").forEach(x => x.classList.toggle("active", Number(x.dataset.sflD) === rate));
       const sc = SFL_SCENARIOS[market];
-      rtp = sc.smartPv;
-      sub = `Nominal: ${sc.smartNominal.toFixed(1)}% • QP: ${sc.qpPv.toFixed(1)}% • Birthdays: ${sc.bdayPv.toFixed(1)}%`;
+      const div1Share = (sc.smartNominal - sc.smartPv) / (1 - sflAnnuityPvFactor(4));
+      rtp = sc.smartNominal - div1Share * (1 - pvF);
+      const qpRtp = sc.qpPv + div1Share * (pvF - sflAnnuityPvFactor(4));
+      sub = `Nominal (0%): ${sc.smartNominal.toFixed(1)}% • QP: ${qpRtp.toFixed(1)}% • Birthdays: ${sc.bdayPv.toFixed(1)}%`;
       head = "HOLD — NEVER IMPROVES";
-      body = `~${rtp.toFixed(1)}% back per $1 at present value (the $20k/month is paid over 20 years). Fixed prizes: no jackpot or promo window to wait for.`;
+      body = `~${rtp.toFixed(1)}% back per $1 at ${rate}% discount rate ($${pvM.toFixed(2)}M PV of $20k/month × 20 years). Fixed prizes: no jackpot or promo window to wait for.`;
     }
     const draws = game === "setforlife" ? 7 : 1;
     document.getElementById("other-kpi-rtp").textContent = `${rtp.toFixed(1)}%`;
@@ -1300,8 +1346,14 @@
   function selectOtherGame(game, opts = {}) {
     document.getElementById("other-game").value = game;
     document.getElementById("other-games").value = OTHER_DEFAULT_GAMES[game];
-    if (opts.drawType) document.getElementById("other-draw").value = opts.drawType;
-    if (opts.jackpotM) document.getElementById("other-jp").value = Math.min(200, Math.max(5, Math.round(opts.jackpotM)));
+    if (game === "saturday" && opts.jackpotM) {
+      document.getElementById("other-sat-jp").value = Math.min(50, Math.max(4, Math.round(opts.jackpotM)));
+    } else if (game === "saturday" && opts.drawType) {
+      document.getElementById("other-sat-jp").value = opts.drawType === "megadraw" ? 30 : (opts.drawType === "superdraw" ? 20 : 6);
+    }
+    if (game === "powerball" && opts.jackpotM) {
+      document.getElementById("other-jp").value = Math.min(200, Math.max(5, Math.round(opts.jackpotM)));
+    }
     regenOther();
   }
 
@@ -1684,6 +1736,15 @@
         document.getElementById("med-promo").value = data.medley_status.active_promo_week ? "promo" : "none";
         updateMedMetrics();
       }
+      for (const og of others) {
+        if (og.game === "saturday" && og.jackpot_m) {
+          document.getElementById("other-sat-jp").value = Math.min(50, Math.max(4, Math.round(og.jackpot_m)));
+        }
+        if (og.game === "powerball" && og.jackpot_m) {
+          document.getElementById("other-jp").value = Math.min(200, Math.max(5, Math.round(og.jackpot_m)));
+        }
+      }
+      updateOtherMetrics();
     } catch (err) {
       document.getElementById("hero-headline").textContent = "Open via hosted link for live HOLD / BUY radar";
       document.getElementById("hero-detail").textContent = "https://junglej1m.github.io/lott-app/ auto-checks draws every 6 hours.";
@@ -1728,9 +1789,19 @@
     copyLines(GAME_CFG[document.getElementById("other-game").value].label, otherLines, e.target, otherPbs));
   document.getElementById("other-game").addEventListener("change", e => selectOtherGame(e.target.value));
   document.getElementById("other-games").addEventListener("change", regenOther);
-  document.getElementById("other-draw").addEventListener("change", updateOtherMetrics);
+  document.getElementById("other-sat-jp").addEventListener("input", updateOtherMetrics);
   document.getElementById("other-jp").addEventListener("input", updateOtherMetrics);
+  document.getElementById("other-sfl-disc").addEventListener("input", updateOtherMetrics);
   document.getElementById("other-market").addEventListener("change", updateOtherMetrics);
+  document.querySelectorAll("[data-sat-jp]").forEach(c => c.addEventListener("click", () => {
+    document.getElementById("other-sat-jp").value = c.dataset.satJp; updateOtherMetrics();
+  }));
+  document.querySelectorAll("[data-pb-jp]").forEach(c => c.addEventListener("click", () => {
+    document.getElementById("other-jp").value = c.dataset.pbJp; updateOtherMetrics();
+  }));
+  document.querySelectorAll("[data-sfl-d]").forEach(c => c.addEventListener("click", () => {
+    document.getElementById("other-sfl-disc").value = c.dataset.sflD; updateOtherMetrics();
+  }));
 
   document.getElementById("audit-game").addEventListener("change", () => updateAudit(false));
   document.getElementById("audit-input").addEventListener("input", () => updateAudit(true));

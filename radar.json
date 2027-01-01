@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-01T06:41:03Z",
+  "generated_at_utc": "2027-01-01T19:45:38Z",
   "horizon_start": "2027-01-01",
   "horizon_end": "2027-01-15",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -32,6 +32,14 @@
     "last_detected_promo": null,
     "recent_draws": [
       {
+        "draw_date": "2027-01-01",
+        "draw_num": 4802,
+        "div4_each": 26.4,
+        "div5_each": 17.3,
+        "div6_each": 15.4,
+        "is_promo": false
+      },
+      {
         "draw_date": "2026-12-30",
         "draw_num": 4801,
         "div4_each": 32.2,
@@ -62,14 +70,6 @@
         "div5_each": 15.3,
         "div6_each": 14.4,
         "is_promo": false
-      },
-      {
-        "draw_date": "2026-12-21",
-        "draw_num": 4797,
-        "div4_each": 29.9,
-        "div5_each": 15.7,
-        "div6_each": 9.7,
-        "is_promo": false
       }
     ]
   },
@@ -91,21 +91,6 @@
   ],
   "events_14d": [
     {
-      "date": "2027-01-01",
-      "date_pretty": "Fri 1 Jan",
-      "weekday": "Fri",
-      "game": "medley",
-      "priority": 1,
-      "game_label": "Weekday Windfall / Medley",
-      "draw_number": 4802,
-      "confirmed": true,
-      "jackpot_m": 1.0,
-      "jackpot_text": "$1M",
-      "status": "HOLD",
-      "meets_criteria": false,
-      "reason": "Normal week (~54% RTP; no Double Win / Cashcade promo)."
-    },
-    {
       "date": "2027-01-04",
       "date_pretty": "Mon 4 Jan",
       "weekday": "Mon",
@@ -113,7 +98,7 @@
       "priority": 1,
       "game_label": "Weekday Windfall / Medley",
       "draw_number": 4803,
-      "confirmed": false,
+      "confirmed": true,
       "jackpot_m": 1.0,
       "jackpot_text": "$1M",
       "status": "WATCH",
@@ -264,9 +249,9 @@
       "game": "setforlife",
       "game_label": "Set for Life",
       "priority": 2,
-      "date": "2027-01-01",
-      "date_pretty": "Fri 1 Jan",
-      "draw_number": 4166,
+      "date": "2027-01-02",
+      "date_pretty": "Sat 2 Jan",
+      "draw_number": 4167,
       "jackpot_m": 0.0,
       "jackpot_text": "$20K a mth for 20 yrs + $200K",
       "status": "LOW PRIORITY",

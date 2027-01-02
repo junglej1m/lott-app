@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-02T05:57:26Z",
+  "generated_at_utc": "2027-01-02T13:31:56Z",
   "horizon_start": "2027-01-02",
   "horizon_end": "2027-01-16",
   "source": "https://www.lotterywest.wa.gov.au/api/games",
@@ -216,18 +216,18 @@
       "game": "saturday",
       "game_label": "Saturday X Lotto",
       "priority": 2,
-      "date": "2027-01-02",
-      "date_pretty": "Sat 2 Jan",
-      "draw_number": 4743,
-      "jackpot_m": 40.0,
-      "jackpot_text": "$40 million",
+      "date": "2027-01-09",
+      "date_pretty": "Sat 9 Jan",
+      "draw_number": 4745,
+      "jackpot_m": 10.0,
+      "jackpot_text": "$10 million",
       "status": "LOW PRIORITY",
       "meets_criteria": false,
-      "rtp_sa_pct": 66.9,
-      "rtp_wa_pct": 67.3,
+      "rtp_sa_pct": 52.4,
+      "rtp_wa_pct": 52.7,
       "rtp_basis": "smart 32-45 lines, validated out-of-sample",
-      "reason": "Megadraw: ~67% with smart 32\u201345 lines (~59% QuickPick) \u2014 the best X Lotto gets, still below Oz Lotto $90M+ and Windfall promo weeks. (Model validated to $30M.)",
-      "draw_type": "megadraw"
+      "reason": "Normal Saturday: ~52% back per $1 with smart 32\u201345 lines (skip).",
+      "draw_type": "regular"
     },
     {
       "game": "powerball",
@@ -249,9 +249,9 @@
       "game": "setforlife",
       "game_label": "Set for Life",
       "priority": 2,
-      "date": "2027-01-02",
-      "date_pretty": "Sat 2 Jan",
-      "draw_number": 4167,
+      "date": "2027-01-03",
+      "date_pretty": "Sun 3 Jan",
+      "draw_number": 4168,
       "jackpot_m": 0.0,
       "jackpot_text": "$20K a mth for 20 yrs + $200K",
       "status": "LOW PRIORITY",
@@ -271,10 +271,10 @@
       "status": "HOLD"
     },
     {
-      "date": "2027-01-02",
+      "date": "2027-01-09",
       "game_label": "Saturday Lotto",
-      "draw_number": 4743,
-      "jackpot_text": "$40 million",
+      "draw_number": 4745,
+      "jackpot_text": "$10 million",
       "status": "HOLD"
     }
   ]
